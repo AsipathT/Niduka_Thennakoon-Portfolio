@@ -1,21 +1,25 @@
-<!-- ── Contact section ───────────────────────────────────────────────────── -->
+{# Contact section #}
 <section id="contact" class="contact section" aria-label="Contact">
   <div class="container">
     <h2 class="section-title reveal">Get In <span class="accent">Touch</span></h2>
     <p class="contact-intro reveal">
-      Have a project idea, an opportunity, or just want to say hello?
-      Drop me a message and I'll get back to you as soon as possible.
+      {{ site.contact.intro }}
     </p>
 
     <div class="contact-grid">
 
-      <!-- Contact form -->
       <form
         id="contact-form"
         class="contact-form reveal"
         novalidate
         aria-label="Contact form"
       >
+        {# Honeypot field – hidden from humans, bots fill it #}
+        <div class="honeypot-wrap" aria-hidden="true">
+          <label for="_trap">Leave this field empty</label>
+          <input type="text" id="_trap" name="_trap" tabindex="-1" autocomplete="off" />
+        </div>
+
         <div class="form-group">
           <label for="name">Your Name <span aria-hidden="true">*</span></label>
           <input
@@ -23,8 +27,9 @@
             id="name"
             name="name"
             required
+            maxlength="100"
             autocomplete="name"
-            placeholder="Niduka Thennakoon"
+            placeholder="Your full name"
             aria-required="true"
           />
           <span class="field-error" role="alert" aria-live="polite"></span>
@@ -37,8 +42,9 @@
             id="email"
             name="email"
             required
+            maxlength="254"
             autocomplete="email"
-            placeholder="hello@example.com"
+            placeholder="you@example.com"
             aria-required="true"
           />
           <span class="field-error" role="alert" aria-live="polite"></span>
@@ -51,13 +57,14 @@
             name="message"
             rows="5"
             required
-            placeholder="Tell me about your project or opportunity..."
+            minlength="10"
+            maxlength="3000"
+            placeholder="Tell me about your ERP project, Python role, or inquiry..."
             aria-required="true"
           ></textarea>
           <span class="field-error" role="alert" aria-live="polite"></span>
         </div>
 
-        <!-- Form-level status message -->
         <div id="form-status" role="status" aria-live="polite" class="form-status hidden"></div>
 
         <button type="submit" class="btn btn-primary" id="submit-btn">
@@ -66,26 +73,35 @@
         </button>
       </form>
 
-      <!-- Social links sidebar -->
-      <aside class="contact-socials reveal" aria-label="Social and contact links">
+      <aside class="contact-socials reveal" aria-label="Direct contact and social links">
         <ul role="list">
           <li>
-            <a href="mailto:TODO@gmail.com" class="social-link" aria-label="Send email">
-              <span class="social-icon">✉️</span>
-              <span>TODO: your@email.com</span>
+            <a href="mailto:{{ site.contact.email }}" class="social-link" aria-label="Send email to {{ site.contact.email }}">
+              <span class="social-icon" aria-hidden="true">✉️</span>
+              <span>{{ site.contact.email }}</span>
             </a>
           </li>
           <li>
-            <a href="https://github.com/NidukaThennakoon" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub (opens in new tab)">
-              <span class="social-icon">🐙</span>
-              <span>github.com/NidukaThennakoon</span>
+            <a href="{{ site.contact.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn profile (opens in new tab)">
+              <span class="social-icon" aria-hidden="true">💼</span>
+              <span>{{ site.person.linkedin_label }}</span>
             </a>
           </li>
           <li>
-            <!-- TODO: replace with real LinkedIn URL -->
-            <a href="https://linkedin.com/in/nidukathennakoon" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn (opens in new tab)">
-              <span class="social-icon">💼</span>
-              <span>linkedin.com/in/nidukathennakoon</span>
+            <a href="{{ site.contact.github_url }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub profile (opens in new tab)">
+              <span class="social-icon" aria-hidden="true">🐙</span>
+              <span>{{ site.person.github_label }}</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="{{ url_for('download_cv') }}"
+              download="{{ site.person.cv_filename }}"
+              class="social-link social-link-cv"
+              aria-label="Download {{ site.person.name }} CV (PDF)"
+            >
+              <span class="social-icon" aria-hidden="true">📄</span>
+              <span>Download CV (PDF)</span>
             </a>
           </li>
         </ul>

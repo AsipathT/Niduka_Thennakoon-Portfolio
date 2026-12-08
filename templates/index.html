@@ -1,11 +1,18 @@
 {% extends "base.html" %}
+
+{% block head_extra %}
+  <script type="application/ld+json">{{ person_schema | tojson }}</script>
+{% endblock %}
+
 {% block content %}
 
   {% include "partials/hero.html" %}
+  {% include "partials/stats.html" %}
   {% include "partials/about.html" %}
   {% include "partials/skills.html" %}
   {% include "partials/projects.html" %}
   {% include "partials/experience.html" %}
+  {% include "partials/certifications.html" %}
   {% include "partials/contact.html" %}
 
 {% endblock %}

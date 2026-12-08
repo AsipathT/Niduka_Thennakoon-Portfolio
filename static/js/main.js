@@ -35,30 +35,37 @@
     const isOpen = mobileMenu.classList.toggle('open');
     navToggle.setAttribute('aria-expanded', isOpen);
     mobileMenu.setAttribute('aria-hidden', !isOpen);
-    // Update tabindex on mobile links
-    $$('.nav-link', mobileMenu).forEach(a =>
-      a.setAttribute('tabindex', isOpen ? '0' : '-1')
+    // Update tabindex on all mobile menu links/buttons
+    $$('a, button', mobileMenu).forEach(el =>
+      el.setAttribute('tabindex', isOpen ? '0' : '-1')
     );
   });
 
   // Close mobile menu when a link is clicked
-  $$('.nav-link', mobileMenu).forEach(link => {
+  $$('a', mobileMenu).forEach(link => {
     link.addEventListener('click', () => {
       mobileMenu.classList.remove('open');
       navToggle?.setAttribute('aria-expanded', 'false');
       mobileMenu.setAttribute('aria-hidden', 'true');
+      $$('a, button', mobileMenu).forEach(el => el.setAttribute('tabindex', '-1'));
     });
   });
 
   /* ── Typing effect ────────────────────────────────────────────────────── */
   const typedEl = $('#typed-text');
-  // TODO: customise these roles to match your specialisations
-  const roles = [
-    'build web apps',
-    'write clean code',
-    'solve hard problems',
-    'love open source',
+  let roles = [
+    'Odoo Developer',
+    'ERP Implementation Specialist',
+    'Python Backend Engineer',
   ];
+  if (typedEl?.dataset.roles) {
+    try {
+      const parsed = JSON.parse(typedEl.dataset.roles);
+      if (Array.isArray(parsed) && parsed.length) roles = parsed;
+    } catch {
+      // keep default roles
+    }
+  }
   let roleIdx = 0;
   let charIdx = 0;
   let deleting = false;
@@ -132,17 +139,19 @@
 
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
+      filterBtns.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
 
       const filter = btn.dataset.filter;
       cards.forEach(card => {
-        const show = filter === 'all' || card.dataset.category === filter;
-        card.setAttribute('aria-hidden', !show);
-        // Fade in/out via CSS transition
-        card.style.opacity    = show ? '1' : '0';
+        const show = filter === 'all' || card.dataset.domain === filter;
+        card.setAttribute('aria-hidden', String(!show));
+        card.style.opacity       = show ? '1' : '0';
         card.style.pointerEvents = show ? '' : 'none';
-        // We use aria-hidden to hide with display:none via CSS
       });
     });
   });
@@ -190,6 +199,7 @@
       name:    form.querySelector('#name').value,
       email:   form.querySelector('#email').value,
       message: form.querySelector('#message').value,
+      _trap:   form.querySelector('#_trap')?.value || '',
     };
 
     if (!validateForm(data)) return;
