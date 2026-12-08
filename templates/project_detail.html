@@ -1,173 +1,68 @@
 {% extends "base.html" %}
-
-{% block title %}{{ project.title }} | {{ site.person.name }}{% endblock %}
-{% block meta_description %}{{ project.short_desc if not is_todo(project.short_desc) else site.meta.description }}{% endblock %}
-{% block og_type %}article{% endblock %}
-{% block og_title %}{{ project.title }} | {{ site.person.name }}{% endblock %}
-{% block og_description %}{{ project.short_desc if not is_todo(project.short_desc) else site.meta.og_description }}{% endblock %}
-{% block twitter_title %}{{ project.title }} | {{ site.person.name }}{% endblock %}
-{% block twitter_description %}{{ project.short_desc if not is_todo(project.short_desc) else site.meta.og_description }}{% endblock %}
-
+{% block title %}{{ project.title }} – Niduka Thennakoon{% endblock %}
 {% block content %}
-<article class="project-detail section" aria-label="{{ project.title }} case study">
-  <div class="container detail-container">
+{#
+  project_detail.html – stub template for /project/<slug>
+  Phase 2B will replace this with the full case-study layout.
+  For now it confirms the route works and all data reaches the template.
+#}
+<section class="section" aria-label="{{ project.title }} case study">
+  <div class="container" style="max-width:860px;">
 
-    <nav class="detail-breadcrumb" aria-label="Breadcrumb">
-      <a href="{{ url_for('index') }}#projects" class="btn btn-sm btn-ghost">
-        &larr; Back to Projects
-      </a>
-    </nav>
+    <a href="{{ url_for('index') }}#projects" class="btn btn-ghost" style="margin-bottom:2rem;">
+      ← Back to Projects
+    </a>
 
-    <header class="detail-header reveal">
-      {% if project.sector and (config.DEBUG or not is_todo(project.sector)) %}
-      <span class="timeline-badge">{{ project.sector | todo }}</span>
-      {% endif %}
+    <span class="timeline-badge">{{ project.sector }}</span>
+    <h1 style="font-size:clamp(1.75rem,4vw,2.75rem); margin-block:.75rem 0.5rem;">
+      {{ project.title }}
+    </h1>
+    <p style="color:var(--text-secondary); font-size:1.1rem; margin-bottom:2rem;">
+      {{ project.short_desc }}
+    </p>
 
-      <h1 class="detail-title">{{ project.title | todo }}</h1>
-
-      {% if project.short_desc and (config.DEBUG or not is_todo(project.short_desc)) %}
-      <p class="detail-lead">{{ project.short_desc | todo }}</p>
-      {% endif %}
-    </header>
-
-    {% if project.image %}
-    <div class="detail-hero-img-wrap reveal">
-      <img
-        src="{{ project.image }}"
-        alt="{{ project.title }} – {{ project.sector }} architecture overview"
-        width="800"
-        height="450"
-        class="detail-hero-img"
-      />
+    <!-- Meta grid -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-bottom:2rem;">
+      <div class="skill-category">
+        <p style="font-size:.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;">My Role</p>
+        <p style="font-weight:600;">{{ project.my_role }}</p>
+      </div>
+      <div class="skill-category">
+        <p style="font-size:.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;">Modules</p>
+        <p>{{ project.modules | join(", ") }}</p>
+      </div>
+      <div class="skill-category">
+        <p style="font-size:.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;">Tech Stack</p>
+        <p>{{ project.tech | join(", ") }}</p>
+      </div>
     </div>
-    {% endif %}
 
-    {# Filter lists for production (hide TODO items) #}
-    {% set vis_modules = namespace(items=[]) %}
-    {% for m in project.modules %}
-      {% if config.DEBUG or not is_todo(m) %}
-        {% set vis_modules.items = vis_modules.items + [m] %}
+    <!-- What I Did -->
+    <h2 style="font-size:1.25rem; margin-bottom:1rem;">What I Did</h2>
+    <ul style="list-style:disc; padding-left:1.5rem; color:var(--text-secondary); line-height:1.8; margin-bottom:2rem;">
+      {% for item in project.what_i_did %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+
+    <!-- Outcome -->
+    <h2 style="font-size:1.25rem; margin-bottom:.75rem;">Outcome</h2>
+    <p style="color:var(--text-secondary); margin-bottom:2rem;">{{ project.outcome }}</p>
+
+    <!-- Links -->
+    {% if project.github or project.live %}
+    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+      {% if project.github %}
+      <a href="{{ project.github }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline"
+         aria-label="View {{ project.title }} on GitHub (opens in new tab)">GitHub ↗</a>
       {% endif %}
-    {% endfor %}
-
-    {% set vis_tech = namespace(items=[]) %}
-    {% for t in project.tech %}
-      {% if config.DEBUG or not is_todo(t) %}
-        {% set vis_tech.items = vis_tech.items + [t] %}
-      {% endif %}
-    {% endfor %}
-
-    {% set show_role = project.my_role and (config.DEBUG or not is_todo(project.my_role)) %}
-
-    {% if show_role or vis_modules.items or vis_tech.items %}
-    <div class="detail-meta-grid reveal">
-      {% if show_role %}
-      <div class="detail-meta-card">
-        <h2 class="detail-meta-label">My Role</h2>
-        <p class="detail-meta-value">{{ project.my_role | todo }}</p>
-      </div>
-      {% endif %}
-
-      {% if vis_modules.items %}
-      <div class="detail-meta-card">
-        <h2 class="detail-meta-label">Modules Delivered</h2>
-        <ul class="detail-pill-list" role="list">
-          {% for mod in vis_modules.items %}
-          <li class="tag">{{ mod | todo }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-      {% endif %}
-
-      {% if vis_tech.items %}
-      <div class="detail-meta-card">
-        <h2 class="detail-meta-label">Tech Stack</h2>
-        <ul class="detail-pill-list" role="list">
-          {% for tech in vis_tech.items %}
-          <li class="tag">{{ tech | todo }}</li>
-          {% endfor %}
-        </ul>
-      </div>
+      {% if project.live %}
+      <a href="{{ project.live }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"
+         aria-label="View {{ project.title }} live (opens in new tab)">Live Demo ↗</a>
       {% endif %}
     </div>
-    {% endif %}
-
-    {% set vis_did = namespace(items=[]) %}
-    {% for step in project.what_i_did %}
-      {% if config.DEBUG or not is_todo(step) %}
-        {% set vis_did.items = vis_did.items + [step] %}
-      {% endif %}
-    {% endfor %}
-
-    {% if vis_did.items %}
-    <section class="detail-section reveal" aria-label="What I did">
-      <h2 class="detail-section-title">What I Did</h2>
-      <ul class="detail-list">
-        {% for item in vis_did.items %}
-        <li>{{ item | todo }}</li>
-        {% endfor %}
-      </ul>
-    </section>
-    {% endif %}
-
-    {% if project.outcome and (config.DEBUG or not is_todo(project.outcome)) %}
-    <section class="detail-section reveal" aria-label="Outcome">
-      <h2 class="detail-section-title">Outcome</h2>
-      <p class="detail-outcome">{{ project.outcome | todo }}</p>
-    </section>
-    {% endif %}
-
-    {% set show_github = project.github and (config.DEBUG or not is_todo(project.github)) %}
-    {% set show_live   = project.live   and (config.DEBUG or not is_todo(project.live)) %}
-
-    {% if show_github or show_live %}
-    <div class="detail-links reveal" role="group" aria-label="Project links">
-      {% if show_github %}
-      <a
-        href="{{ project.github }}"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn btn-outline"
-        aria-label="View {{ project.title }} on GitHub (opens in new tab)"
-      >
-        View on GitHub &nearr;
-      </a>
-      {% endif %}
-      {% if show_live %}
-      <a
-        href="{{ project.live }}"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn btn-primary"
-        aria-label="View {{ project.title }} live demo (opens in new tab)"
-      >
-        Live Demo &nearr;
-      </a>
-      {% endif %}
-    </div>
-    {% endif %}
-
-    {% if prev_project or next_project %}
-    <nav class="detail-pager reveal" aria-label="Adjacent case studies">
-      <div>
-        {% if prev_project %}
-        <a href="{{ url_for('project_detail', slug=prev_project.slug) }}" class="pager-link pager-prev">
-          <span class="pager-dir">&larr; Previous</span>
-          <span class="pager-title">{{ prev_project.title | todo }}</span>
-        </a>
-        {% endif %}
-      </div>
-      <div>
-        {% if next_project %}
-        <a href="{{ url_for('project_detail', slug=next_project.slug) }}" class="pager-link pager-next">
-          <span class="pager-dir">Next &rarr;</span>
-          <span class="pager-title">{{ next_project.title | todo }}</span>
-        </a>
-        {% endif %}
-      </div>
-    </nav>
     {% endif %}
 
   </div>
-</article>
+</section>
 {% endblock %}

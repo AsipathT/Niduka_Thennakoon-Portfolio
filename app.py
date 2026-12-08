@@ -36,7 +36,6 @@ from markupsafe import Markup, escape
 from werkzeug.middleware.proxy_fix import ProxyFix
 from flask import (
     Flask,
-    Response,
     abort,
     jsonify,
     render_template,
@@ -178,98 +177,6 @@ def public_projects(domain_filter: str | None = None) -> list[dict]:
 # 3.  CONTEXT PROCESSOR  (injects site_config into every template)
 # ==============================================================================
 
-DOMAIN_LABELS = {
-    "hr":            "HR",
-    "education":     "Education",
-    "manufacturing": "Manufacturing",
-    "opensource":    "Open Source",
-}
-_DOMAIN_ORDER = ["hr", "education", "manufacturing"]
-
-
-def domain_label(domain: str) -> str:
-    """Return human-friendly label for a project domain."""
-    return DOMAIN_LABELS.get(domain, domain.replace("-", " ").title())
-
-
-def _is_placeholder_project(project: dict) -> bool:
-    """Return True if a project's core summary fields are still TODOs."""
-    return is_todo(project.get("short_desc", "")) or is_todo(project.get("title", ""))
-
-
-def _visible_projects() -> list[dict]:
-    """
-    Return privacy-applied projects for public listing.
-    In production (not app.debug), placeholder projects with TODO summaries are hidden.
-    In debug mode, all projects are returned so TODOs are visible/highlighted.
-    """
-    projects = public_projects()
-    if not app.debug:
-        projects = [p for p in projects if not _is_placeholder_project(p)]
-    return projects
-
-
-def _ordered_domains(projects: list[dict]) -> list[str]:
-    """Return unique domains present in projects, ordered consistently."""
-    present = {p["domain"] for p in projects}
-    ordered = [d for d in _DOMAIN_ORDER if d in present]
-    extras  = sorted(d for d in present if d not in _DOMAIN_ORDER)
-    return ordered + extras
-
-
-def _canonical_base() -> tuple[str, bool]:
-    """Return (canonical_base_url, is_valid) — False if canonical_url is missing or TODO."""
-    raw = (SITE_CONFIG.get("meta", {}).get("canonical_url") or "").strip()
-    if not raw or is_todo(raw):
-        return "", False
-    return raw.rstrip("/"), True
-
-
-def _build_person_schema() -> dict:
-    """
-    Build JSON-LD Person schema for the homepage.
-    Skips any TODO values, omits phone number, and omits email unless marked public.
-    """
-    person = SITE_CONFIG.get("person", {})
-    schema: dict = {
-        "@context": "https://schema.org",
-        "@type":    "Person",
-    }
-
-    name = person.get("name", "")
-    if name and not is_todo(name):
-        schema["name"] = name
-
-    tagline = person.get("tagline", "")
-    if tagline and not is_todo(tagline):
-        schema["jobTitle"] = tagline
-
-    canonical, has_canonical = _canonical_base()
-    if has_canonical:
-        schema["url"] = canonical + "/"
-
-    same_as = [
-        u for u in (person.get("github_url", ""), person.get("linkedin_url", ""))
-        if u and not is_todo(u)
-    ]
-    if same_as:
-        schema["sameAs"] = same_as
-
-    schema["worksFor"] = {
-        "@type": "Organization",
-        "name":  "Core 48 (Pvt) Ltd",
-    }
-    schema["affiliation"] = {
-        "@type": "CollegeOrUniversity",
-        "name":  "Sri Lanka Institute of Information Technology (SLIIT)",
-    }
-
-    if person.get("email_public") and person.get("email") and not is_todo(person["email"]):
-        schema["email"] = person["email"]
-
-    return schema
-
-
 def is_todo(value: object) -> bool:
     """Return True if value is a string starting with 'TODO'."""
     return isinstance(value, str) and value.lstrip().startswith("TODO")
@@ -297,14 +204,10 @@ def inject_site_config() -> dict:
     Also expose the current year for the footer copyright.
     """
     import datetime
-    canonical, has_canonical = _canonical_base()
     return {
-        "site":           SITE_CONFIG,
-        "current_year":   datetime.date.today().year,
-        "is_todo":        is_todo,
-        "domain_label":   domain_label,
-        "has_canonical":  has_canonical,
-        "canonical_base": canonical,
+        "site":         SITE_CONFIG,
+        "current_year": datetime.date.today().year,
+        "is_todo":      is_todo,
     }
 
 
@@ -527,15 +430,9 @@ def index():
     Render the single-page portfolio.
     Passes all projects (privacy-applied) and all unique domains for the filter UI.
     """
-    projects      = _visible_projects()
-    domains       = _ordered_domains(projects)
-    person_schema = _build_person_schema()
-    return render_template(
-        "index.html",
-        projects=projects,
-        domains=domains,
-        person_schema=person_schema,
-    )
+    projects = public_projects()
+    domains  = sorted({p["domain"] for p in PROJECTS_RAW})
+    return render_template("index.html", projects=projects, domains=domains)
 
 
 # ── Project detail ─────────────────────────────────────────────────────────────
@@ -550,58 +447,7 @@ def project_detail(slug: str):
     if raw is None:
         abort(404)
     project = apply_privacy(raw)
-    visible = _visible_projects()
-    slugs   = [p["slug"] for p in visible]
-    prev_project = None
-    next_project = None
-    if slug in slugs:
-        idx = slugs.index(slug)
-        if idx > 0:
-            prev_project = visible[idx - 1]
-        if idx < len(visible) - 1:
-            next_project = visible[idx + 1]
-    return render_template(
-        "project_detail.html",
-        project=project,
-        prev_project=prev_project,
-        next_project=next_project,
-    )
-
-
-# ── SEO: sitemap.xml & robots.txt ──────────────────────────────────────────────
-@app.route("/sitemap.xml")
-def sitemap_xml():
-    """
-    Serve XML sitemap.
-    Only includes real URLs when canonical_url is configured (not a TODO value).
-    """
-    canonical, has_canonical = _canonical_base()
-    urls: list[str] = []
-    if has_canonical:
-        urls.append(f"{canonical}/")
-        for p in _visible_projects():
-            urls.append(f"{canonical}/project/{p['slug']}")
-
-    entries = "".join(
-        f"  <url><loc>{escape(u)}</loc></url>\n" for u in urls
-    )
-    xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"{entries}"
-        "</urlset>\n"
-    )
-    return Response(xml, mimetype="application/xml")
-
-
-@app.route("/robots.txt")
-def robots_txt():
-    """Serve robots.txt; include Sitemap line only when canonical_url is configured."""
-    canonical, has_canonical = _canonical_base()
-    lines = ["User-agent: *", "Allow: /"]
-    if has_canonical:
-        lines.append(f"Sitemap: {canonical}/sitemap.xml")
-    return Response("\n".join(lines) + "\n", mimetype="text/plain")
+    return render_template("project_detail.html", project=project)
 
 
 # ── Contact (POST) ─────────────────────────────────────────────────────────────

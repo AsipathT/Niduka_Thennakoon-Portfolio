@@ -1,69 +1,59 @@
-{# Projects section #}
+<!-- ── Projects section ───────────────────────────────────────────────────── -->
 <section id="projects" class="projects section" aria-label="Projects">
   <div class="container">
-    <h2 class="section-title reveal">Case <span class="accent">Studies</span></h2>
+    <h2 class="section-title reveal">Featured <span class="accent">Projects</span></h2>
 
-    <div class="project-filters reveal" role="group" aria-label="Filter projects by domain">
-      <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
-      {% for domain in domains %}
-      <button type="button" class="filter-btn" data-filter="{{ domain }}" aria-pressed="false">
-        {{ domain_label(domain) }}
-      </button>
-      {% endfor %}
+    <!-- Filter buttons -->
+    <div class="project-filters reveal" role="group" aria-label="Filter projects by category">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="web">Web</button>
+      <button class="filter-btn" data-filter="ml">ML / AI</button>
+      <button class="filter-btn" data-filter="mobile">Mobile</button>
+      <!-- TODO: add more categories as needed -->
     </div>
 
+    <!-- Project cards (rendered from projects.json via Jinja2) -->
     <div class="projects-grid" id="projects-grid">
       {% for project in projects %}
       <article
         class="project-card reveal"
-        data-domain="{{ project.domain }}"
+        data-category="{{ project.category }}"
         aria-label="{{ project.title }}"
       >
         <div class="project-img-wrapper">
           <img
             src="{{ project.image }}"
-            alt="{{ project.title }} – {{ project.sector }} case study"
-            width="800"
-            height="450"
+            alt="{{ project.title }} screenshot"
+            width="400"
+            height="225"
             loading="lazy"
             class="project-img"
           />
         </div>
 
         <div class="project-body">
-          {% if project.sector and (config.DEBUG or not is_todo(project.sector)) %}
-          <span class="project-sector">{{ project.sector | todo }}</span>
-          {% endif %}
+          <h3 class="project-title">{{ project.title }}</h3>
+          <p class="project-desc">{{ project.description }}</p>
 
-          <h3 class="project-title">{{ project.title | todo }}</h3>
-
-          {% if project.short_desc and (config.DEBUG or not is_todo(project.short_desc)) %}
-          <p class="project-desc">{{ project.short_desc | todo }}</p>
-          {% endif %}
-
-          {% set visible_tech = namespace(items=[]) %}
-          {% for t in project.tech %}
-            {% if config.DEBUG or not is_todo(t) %}
-              {% set visible_tech.items = visible_tech.items + [t] %}
-            {% endif %}
-          {% endfor %}
-
-          {% if visible_tech.items %}
+          <!-- Tech tags -->
           <ul class="project-tags" role="list" aria-label="Technologies used">
-            {% for tag in visible_tech.items %}
-            <li class="tag">{{ tag | todo }}</li>
+            {% for tag in project.tags %}
+            <li class="tag">{{ tag }}</li>
             {% endfor %}
           </ul>
-          {% endif %}
 
+          <!-- Links -->
           <div class="project-links">
-            <a
-              href="{{ url_for('project_detail', slug=project.slug) }}"
-              class="btn btn-sm btn-primary"
-              aria-label="View case study for {{ project.title }}"
-            >
-              View case study &rarr;
+            {% if project.github %}
+            <a href="{{ project.github }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" aria-label="View {{ project.title }} source on GitHub">
+              GitHub
             </a>
+            {% endif %}
+            {% if project.live %}
+            <a href="{{ project.live }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" aria-label="View {{ project.title }} live demo">
+              Live Demo
+            </a>
+            {% endif %}
           </div>
         </div>
       </article>
