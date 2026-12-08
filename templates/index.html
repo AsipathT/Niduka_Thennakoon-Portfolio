@@ -1,11 +1,28 @@
 {% extends "base.html" %}
+
+{% block head_extra %}
+  {% set schema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": site.person.name,
+    "jobTitle": site.person.tagline,
+    "worksFor": {"@type": "Organization", "name": "Core 48 (Pvt) Ltd"},
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "Sri Lanka Institute of Information Technology (SLIIT)"},
+    "sameAs": [site.person.github_url, site.person.linkedin_url]
+  } %}
+  <script type="application/ld+json">{{ schema | tojson }}</script>
+{% endblock %}
+
 {% block content %}
 
   {% include "partials/hero.html" %}
+  {% include "partials/stats.html" %}
   {% include "partials/about.html" %}
   {% include "partials/skills.html" %}
+  {% include "partials/module_map.html" %}
   {% include "partials/projects.html" %}
   {% include "partials/experience.html" %}
+  {% include "partials/certifications.html" %}
   {% include "partials/contact.html" %}
 
 {% endblock %}

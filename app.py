@@ -36,6 +36,7 @@ from markupsafe import Markup, escape
 from werkzeug.middleware.proxy_fix import ProxyFix
 from flask import (
     Flask,
+    Response,
     abort,
     jsonify,
     render_template,
@@ -448,6 +449,39 @@ def project_detail(slug: str):
         abort(404)
     project = apply_privacy(raw)
     return render_template("project_detail.html", project=project)
+
+
+# ── SEO: sitemap.xml & robots.txt ──────────────────────────────────────────────
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    """Serve XML sitemap; includes real URLs only when canonical_url is not a TODO."""
+    raw_can = (SITE_CONFIG.get("meta", {}).get("canonical_url") or "").strip()
+    urls: list[str] = []
+    if raw_can and not is_todo(raw_can):
+        base = raw_can.rstrip("/")
+        urls.append(f"{base}/")
+        for p in public_projects():
+            if not is_todo(p.get("short_desc", "")) and not is_todo(p.get("title", "")):
+                urls.append(f"{base}/project/{p['slug']}")
+
+    entries = "".join(f"  <url><loc>{escape(u)}</loc></url>\n" for u in urls)
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{entries}"
+        "</urlset>\n"
+    )
+    return Response(xml, mimetype="application/xml")
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    """Serve robots.txt; include Sitemap line only when canonical_url is configured."""
+    raw_can = (SITE_CONFIG.get("meta", {}).get("canonical_url") or "").strip()
+    lines = ["User-agent: *", "Allow: /"]
+    if raw_can and not is_todo(raw_can):
+        lines.append(f"Sitemap: {raw_can.rstrip('/')}/sitemap.xml")
+    return Response("\n".join(lines) + "\n", mimetype="text/plain")
 
 
 # ── Contact (POST) ─────────────────────────────────────────────────────────────

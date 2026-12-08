@@ -1,30 +1,118 @@
-<!-- ── Hero section ───────────────────────────────────────────────────────── -->
+{# Hero section #}
 <section id="hero" class="hero section" aria-label="Introduction">
-  <div class="hero-content reveal">
-    <p class="hero-greeting">Hi, I'm</p>
-    <h1 class="hero-name">Niduka Thennakoon</h1>
-    <!-- Typing animation; JS cycles through roles defined in main.js -->
-    <h2 class="hero-tagline">
-      <span class="typing-prefix">I </span>
-      <span id="typed-text" class="typed accent"></span>
-      <span class="cursor" aria-hidden="true">|</span>
-    </h2>
-    <p class="hero-pitch">
-      Associate Software Engineer &amp; BSc (Hons) Information Technology student at SLIIT, Sri Lanka.
-      I build clean, performant, and user-friendly software - from backend APIs to polished UIs.
-    </p>
+  <div class="container hero-layout">
+    <div class="hero-content reveal">
+      <p class="hero-greeting">{{ site.hero.greeting }}</p>
+      <h1 class="hero-name">{{ site.person.name }}</h1>
+      <p class="hero-role">{{ site.person.tagline }}</p>
+      <h2 class="hero-tagline">
+        <span id="typed-text" class="typed accent" data-roles='{{ site.hero.typing_roles | tojson }}'>{{ site.hero.typing_roles[0] }}</span>
+        <span class="cursor" aria-hidden="true">|</span>
+      </h2>
+      <p class="hero-pitch">
+        {{ site.hero.pitch }}
+      </p>
 
-    <div class="hero-cta" role="group" aria-label="Call to action buttons">
-      <a href="#projects" class="btn btn-primary">View Projects</a>
-      <!-- TODO: replace href with the actual path to your CV PDF -->
-      <a href="/static/files/Niduka_Thennakoon_CV.pdf" class="btn btn-outline" download aria-label="Download CV (PDF)">
-        Download CV
-      </a>
-      <a href="#contact" class="btn btn-ghost">Contact Me</a>
+      <div class="hero-cta" role="group" aria-label="Call to action buttons">
+        <a
+          href="{{ url_for('download_cv') }}"
+          download="{{ site.person.cv_filename }}"
+          class="btn btn-primary"
+          aria-label="Download {{ site.person.name }} CV (PDF)"
+        >
+          Download CV
+        </a>
+        <a href="#projects" class="btn btn-outline">View Projects</a>
+        <a href="#contact" class="btn btn-ghost">Contact</a>
+      </div>
+    </div>
+
+    {# Signature Feature 1: Inline SVG ERP workflow pipeline #}
+    <div class="hero-workflow reveal" aria-label="Odoo ERP order-to-cash workflow diagram">
+      <div class="workflow-card glass-card">
+        <div class="workflow-header">
+          <span class="workflow-dot" aria-hidden="true"></span>
+          <span class="workflow-caption">Odoo ERP Pipeline</span>
+        </div>
+        <svg
+          class="erp-flow-svg"
+          viewBox="0 0 420 340"
+          role="img"
+          aria-label="ERP workflow: Lead to Quotation to Sales Order to Delivery to Invoice to Payment"
+        >
+          <defs>
+            <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00b4ff" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#00b4ff" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+
+          {# Connecting path #}
+          <path
+            class="flow-track"
+            d="M 105 46 L 315 46 L 315 168 L 105 168 L 105 290 L 315 290"
+            fill="none"
+            stroke="rgba(0,180,255,0.22)"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            class="flow-pulse"
+            d="M 105 46 L 315 46 L 315 168 L 105 168 L 105 290 L 315 290"
+            fill="none"
+            stroke="url(#flowGrad)"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          {# Step 1: Lead #}
+          <g class="flow-node node-1" transform="translate(30, 20)">
+            <rect width="150" height="52" rx="12" />
+            <text x="75" y="23" class="node-step">01</text>
+            <text x="75" y="40" class="node-label">Lead</text>
+          </g>
+
+          {# Step 2: Quotation #}
+          <g class="flow-node node-2" transform="translate(240, 20)">
+            <rect width="150" height="52" rx="12" />
+            <text x="75" y="23" class="node-step">02</text>
+            <text x="75" y="40" class="node-label">Quotation</text>
+          </g>
+
+          {# Step 3: Sales Order #}
+          <g class="flow-node node-3" transform="translate(240, 142)">
+            <rect width="150" height="52" rx="12" />
+            <text x="75" y="23" class="node-step">03</text>
+            <text x="75" y="40" class="node-label">Sales Order</text>
+          </g>
+
+          {# Step 4: Delivery #}
+          <g class="flow-node node-4" transform="translate(30, 142)">
+            <rect width="150" height="52" rx="12" />
+            <text x="75" y="23" class="node-step">04</text>
+            <text x="75" y="40" class="node-label">Delivery</text>
+          </g>
+
+          {# Step 5: Invoice #}
+          <g class="flow-node node-5" transform="translate(30, 264)">
+            <rect width="150" height="52" rx="12" />
+            <text x="75" y="23" class="node-step">05</text>
+            <text x="75" y="40" class="node-label">Invoice</text>
+          </g>
+
+          {# Step 6: Payment #}
+          <g class="flow-node node-6" transform="translate(240, 264)">
+            <rect width="150" height="52" rx="12" />
+            <text x="75" y="23" class="node-step">06</text>
+            <text x="75" y="40" class="node-label">Payment</text>
+          </g>
+        </svg>
+      </div>
     </div>
   </div>
 
-  <!-- Decorative floating blobs (CSS animated) -->
   <div class="hero-bg-blob blob-1" aria-hidden="true"></div>
   <div class="hero-bg-blob blob-2" aria-hidden="true"></div>
 </section>

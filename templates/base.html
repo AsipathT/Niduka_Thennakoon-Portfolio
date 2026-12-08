@@ -3,17 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Niduka Thennakoon – Associate Software Engineer & CS student at SLIIT, Sri Lanka." />
+  <meta name="description" content="{% block meta_description %}{{ site.meta.description }}{% endblock %}" />
 
-  <title>{% block title %}Niduka Thennakoon – Software Engineer{% endblock %}</title>
+  <title>{% block title %}{{ site.meta.title }}{% endblock %}</title>
 
-  <!-- Favicon (TODO: replace with your own) -->
-  <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon" />
+  {% set raw_canonical = (site.meta.canonical_url or '') | trim %}
+  {% set has_canonical = raw_canonical and not is_todo(raw_canonical) %}
+  {% set canonical_base = raw_canonical.rstrip('/') if has_canonical else '' %}
+
+  {% if has_canonical %}
+  <link rel="canonical" href="{{ canonical_base }}{{ request.path }}" />
+  {% endif %}
+
+  {# Open Graph & Twitter Card #}
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}" />
+  <meta property="og:title" content="{% block og_title %}{{ site.meta.og_title }}{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}{{ site.meta.og_description }}{% endblock %}" />
+  <meta property="og:image" content="{{ canonical_base ~ site.meta.og_image if has_canonical else site.meta.og_image }}" />
+  {% if has_canonical %}
+  <meta property="og:url" content="{{ canonical_base }}{{ request.path }}" />
+  {% endif %}
+  <meta name="twitter:card" content="{{ site.meta.twitter_card }}" />
+  <meta name="twitter:title" content="{% block twitter_title %}{{ site.meta.og_title }}{% endblock %}" />
+  <meta name="twitter:description" content="{% block twitter_description %}{{ site.meta.og_description }}{% endblock %}" />
+  <meta name="twitter:image" content="{{ canonical_base ~ site.meta.og_image if has_canonical else site.meta.og_image }}" />
+
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}" />
+
+  {# Inline theme init to prevent flash of wrong theme on reload #}
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
   <!-- Main stylesheet -->
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
@@ -21,19 +54,18 @@
   {% block head_extra %}{% endblock %}
 </head>
 <body>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
 
-  <!-- ── Navigation ──────────────────────────────────────── -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
   {% include "partials/nav.html" %}
 
-  <!-- ── Page content ────────────────────────────────────── -->
-  <main id="main-content">
+  <main id="main-content" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- ── Footer ──────────────────────────────────────────── -->
   {% include "partials/footer.html" %}
 
-  <!-- Main JS (defer keeps it non-blocking) -->
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 
   {% block scripts_extra %}{% endblock %}

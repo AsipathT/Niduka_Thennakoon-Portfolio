@@ -1,22 +1,22 @@
 /**
  * main.js – Niduka Thennakoon Portfolio
- * Handles: theme toggle, mobile nav, typing effect,
- *          scroll-reveal, project filter, contact form AJAX,
- *          active nav link on scroll, footer year.
+ * Handles: theme toggle, mobile nav, typing effect, scroll progress bar,
+ *          scroll-reveal, stats count-up, Odoo module map, project filter,
+ *          contact form AJAX, active nav link on scroll, footer year.
  */
 
 (function () {
   'use strict';
 
   /* ── Helpers ──────────────────────────────────────────────────────────── */
-  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $  = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ── Theme toggle ─────────────────────────────────────────────────────── */
   const html        = document.documentElement;
   const themeToggle = $('#theme-toggle');
 
-  // Load saved preference or default to dark
   const savedTheme = localStorage.getItem('theme') || 'dark';
   html.setAttribute('data-theme', savedTheme);
 
@@ -33,91 +33,172 @@
 
   navToggle?.addEventListener('click', () => {
     const isOpen = mobileMenu.classList.toggle('open');
-    navToggle.setAttribute('aria-expanded', isOpen);
-    mobileMenu.setAttribute('aria-hidden', !isOpen);
-    // Update tabindex on mobile links
-    $$('.nav-link', mobileMenu).forEach(a =>
-      a.setAttribute('tabindex', isOpen ? '0' : '-1')
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+    mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+    $$('a, button', mobileMenu).forEach(el =>
+      el.setAttribute('tabindex', isOpen ? '0' : '-1')
     );
   });
 
-  // Close mobile menu when a link is clicked
-  $$('.nav-link', mobileMenu).forEach(link => {
+  $$('a', mobileMenu).forEach(link => {
     link.addEventListener('click', () => {
       mobileMenu.classList.remove('open');
       navToggle?.setAttribute('aria-expanded', 'false');
       mobileMenu.setAttribute('aria-hidden', 'true');
+      $$('a, button', mobileMenu).forEach(el => el.setAttribute('tabindex', '-1'));
     });
   });
 
+  /* ── Scroll progress bar ──────────────────────────────────────────────── */
+  const progressBar = $('#scroll-progress');
+  if (progressBar) {
+    let ticking = false;
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+      progressBar.style.width = `${pct}%`;
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateProgress);
+        ticking = true;
+      }
+    }, { passive: true });
+    updateProgress();
+  }
+
   /* ── Typing effect ────────────────────────────────────────────────────── */
   const typedEl = $('#typed-text');
-  // TODO: customise these roles to match your specialisations
-  const roles = [
-    'build web apps',
-    'write clean code',
-    'solve hard problems',
-    'love open source',
+  let roles = [
+    'Odoo Developer',
+    'ERP Implementation Specialist',
+    'Python Backend Engineer',
   ];
-  let roleIdx = 0;
-  let charIdx = 0;
-  let deleting = false;
-  const typeSpeed   = 80;   // ms per character when typing
-  const deleteSpeed = 40;   // ms per character when deleting
-  const pauseAfter  = 1800; // ms to pause at end of word
-
-  function type() {
-    if (!typedEl) return;
-    const current = roles[roleIdx];
-
-    if (!deleting) {
-      typedEl.textContent = current.slice(0, charIdx + 1);
-      charIdx++;
-      if (charIdx === current.length) {
-        deleting = true;
-        setTimeout(type, pauseAfter);
-        return;
-      }
-    } else {
-      typedEl.textContent = current.slice(0, charIdx - 1);
-      charIdx--;
-      if (charIdx === 0) {
-        deleting = false;
-        roleIdx  = (roleIdx + 1) % roles.length;
-      }
+  if (typedEl?.dataset.roles) {
+    try {
+      const parsed = JSON.parse(typedEl.dataset.roles);
+      if (Array.isArray(parsed) && parsed.length) roles = parsed;
+    } catch {
+      // keep default roles
     }
-    setTimeout(type, deleting ? deleteSpeed : typeSpeed);
   }
-  setTimeout(type, 600);
+
+  if (typedEl && !reducedMotion) {
+    let roleIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    const typeSpeed   = 75;
+    const deleteSpeed = 38;
+    const pauseAfter  = 1800;
+
+    function type() {
+      const current = roles[roleIdx];
+      if (!deleting) {
+        typedEl.textContent = current.slice(0, charIdx + 1);
+        charIdx++;
+        if (charIdx === current.length) {
+          deleting = true;
+          setTimeout(type, pauseAfter);
+          return;
+        }
+      } else {
+        typedEl.textContent = current.slice(0, charIdx - 1);
+        charIdx--;
+        if (charIdx === 0) {
+          deleting = false;
+          roleIdx  = (roleIdx + 1) % roles.length;
+        }
+      }
+      setTimeout(type, deleting ? deleteSpeed : typeSpeed);
+    }
+    setTimeout(type, 600);
+  }
 
   /* ── Scroll-reveal (IntersectionObserver) ─────────────────────────────── */
   const revealEls = $$('.reveal');
-  const observer  = new IntersectionObserver(
-    (entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target); // fire once
-        }
-      });
-    },
-    { threshold: 0.12 }
-  );
-  revealEls.forEach(el => observer.observe(el));
+  if (reducedMotion) {
+    revealEls.forEach(el => el.classList.add('visible'));
+  } else {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    revealEls.forEach(el => observer.observe(el));
+  }
+
+  /* ── Stats count-up animation ─────────────────────────────────────────── */
+  const statsSection = $('#stats');
+  const statValues   = $$('.stat-value[data-target]');
+
+  function animateStat(el) {
+    const raw    = el.dataset.target || '';
+    const match  = raw.match(/^(\d+(?:\.\d+)?)(.*)$/);
+    if (!match) return;
+    const target   = parseFloat(match[1]);
+    const suffix   = match[2] || '';
+    const decimals = match[1].includes('.') ? match[1].split('.')[1].length : 0;
+
+    if (reducedMotion) {
+      el.textContent = raw;
+      return;
+    }
+
+    const duration = 900;
+    const start    = performance.now();
+
+    function frame(now) {
+      const t      = Math.min(1, (now - start) / duration);
+      const eased  = 1 - Math.pow(1 - t, 3);
+      const val    = (target * eased).toFixed(decimals);
+      el.textContent = `${val}${suffix}`;
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        el.textContent = raw; // exact final value from site_config.json
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (statsSection && statValues.length) {
+    if (reducedMotion) {
+      statValues.forEach(animateStat);
+    } else {
+      const statsObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              statValues.forEach(animateStat);
+              statsObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      statsObserver.observe(statsSection);
+    }
+  }
 
   /* ── Active nav link on scroll ────────────────────────────────────────── */
   const sections = $$('section[id]');
-  const navLinks  = $$('.nav-links .nav-link');
+  const navLinks = $$('.nav-links .nav-link');
 
   const sectionObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           navLinks.forEach(link => {
-            link.classList.toggle(
-              'active',
-              link.getAttribute('href') === `#${entry.target.id}`
-            );
+            const href = link.getAttribute('href') || '';
+            link.classList.toggle('active', href.endsWith(`#${entry.target.id}`));
           });
         }
       });
@@ -126,31 +207,60 @@
   );
   sections.forEach(s => sectionObserver.observe(s));
 
+  /* ── Interactive Odoo Module Map ──────────────────────────────────────── */
+  const moduleTiles    = $$('.module-tile');
+  const modTitleEl     = $('#module-detail-title');
+  const modProjectsEl  = $('#module-detail-projects');
+  const modSummaryEl   = $('#module-detail-summary');
+
+  function selectModuleTile(tile) {
+    moduleTiles.forEach(btn => {
+      const isSelected = btn === tile;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-expanded', String(isSelected));
+    });
+    if (modTitleEl)    modTitleEl.textContent    = tile.dataset.title || '';
+    if (modProjectsEl) modProjectsEl.textContent = tile.dataset.projects || '';
+    if (modSummaryEl)  modSummaryEl.textContent  = tile.dataset.summary || '';
+  }
+
+  moduleTiles.forEach(tile => {
+    tile.addEventListener('click', () => selectModuleTile(tile));
+    tile.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectModuleTile(tile);
+      }
+    });
+  });
+
   /* ── Project filter ───────────────────────────────────────────────────── */
   const filterBtns = $$('.filter-btn');
   const cards      = $$('.project-card');
 
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
+      filterBtns.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
 
       const filter = btn.dataset.filter;
       cards.forEach(card => {
-        const show = filter === 'all' || card.dataset.category === filter;
-        card.setAttribute('aria-hidden', !show);
-        // Fade in/out via CSS transition
-        card.style.opacity    = show ? '1' : '0';
+        const show = filter === 'all' || card.dataset.domain === filter;
+        card.setAttribute('aria-hidden', String(!show));
+        card.style.opacity       = show ? '1' : '0';
         card.style.pointerEvents = show ? '' : 'none';
-        // We use aria-hidden to hide with display:none via CSS
       });
     });
   });
 
   /* ── Contact form (AJAX) ──────────────────────────────────────────────── */
-  const form       = $('#contact-form');
-  const statusBox  = $('#form-status');
-  const submitBtn  = $('#submit-btn');
+  const form      = $('#contact-form');
+  const statusBox = $('#form-status');
+  const submitBtn = $('#submit-btn');
 
   function setFieldError(input, msg) {
     const errorEl = input.closest('.form-group')?.querySelector('.field-error');
@@ -165,7 +275,6 @@
     const email   = form.querySelector('#email');
     const message = form.querySelector('#message');
 
-    // Reset
     [name, email, message].forEach(el => setFieldError(el, ''));
 
     if (!data.name.trim()) {
@@ -190,11 +299,11 @@
       name:    form.querySelector('#name').value,
       email:   form.querySelector('#email').value,
       message: form.querySelector('#message').value,
+      _trap:   form.querySelector('#_trap')?.value || '',
     };
 
     if (!validateForm(data)) return;
 
-    // Show loading state
     const btnText    = submitBtn.querySelector('.btn-text');
     const btnSpinner = submitBtn.querySelector('.btn-spinner');
     btnText.textContent = 'Sending…';

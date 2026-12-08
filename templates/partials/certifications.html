@@ -1,0 +1,41 @@
+{# Certifications section #}
+{% from "partials/icons.html" import svg_icon %}
+<section id="certifications" class="certifications section" aria-label="Certifications and Training">
+  <div class="container">
+    <h2 class="section-title reveal">Certifications &amp; <span class="accent">Training</span></h2>
+
+    <ul class="certs-grid" role="list">
+      {% for cert in site.certifications %}
+        {% if config.DEBUG or not is_todo(cert.title) %}
+          {% set show_issuer = cert.issuer and (config.DEBUG or not is_todo(cert.issuer)) %}
+          {% set show_year   = cert.year   and (config.DEBUG or not is_todo(cert.year)) %}
+          <li class="cert-card glass-card reveal">
+            <div class="cert-icon" aria-hidden="true">{{ svg_icon('award', 22) }}</div>
+            <div class="cert-body">
+              <h3 class="cert-title">{{ cert.title | todo }}</h3>
+              {% if show_issuer and show_year %}
+                <p class="cert-meta">{{ cert.issuer | todo }} &middot; {{ cert.year | todo }}</p>
+              {% elif show_issuer %}
+                <p class="cert-meta">{{ cert.issuer | todo }}</p>
+              {% elif show_year %}
+                <p class="cert-meta">{{ cert.year | todo }}</p>
+              {% endif %}
+              {% if cert.credential_url and (config.DEBUG or not is_todo(cert.credential_url)) %}
+                <a
+                  href="{{ cert.credential_url }}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="cert-link"
+                  aria-label="View credential for {{ cert.title }} (opens in new tab)"
+                >
+                  View Credential &rarr;
+                </a>
+              {% endif %}
+            </div>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+
+  </div>
+</section>

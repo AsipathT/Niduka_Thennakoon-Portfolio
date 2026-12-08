@@ -1,0 +1,18 @@
+{# Stats strip #}
+{% from "partials/icons.html" import svg_icon %}
+{% set stat_icons = ['calendar', 'building', 'layers'] %}
+<section id="stats" class="stats-strip" aria-label="Key career highlights">
+  <div class="container">
+    <ul class="stats-grid" role="list">
+      {% for stat in site.stats %}
+      <li class="stat-item glass-card reveal">
+        <span class="stat-icon" aria-hidden="true">{{ svg_icon(stat_icons[loop.index0] if loop.index0 < stat_icons|length else 'layers', 24) }}</span>
+        <div class="stat-text">
+          <span class="stat-value" data-target="{{ stat.value }}">{{ stat.value }}</span>
+          <span class="stat-label">{{ stat.label }}</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

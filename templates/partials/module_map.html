@@ -1,0 +1,95 @@
+{# Signature Feature 2: Interactive Odoo Module Map #}
+{% from "partials/icons.html" import svg_icon %}
+<section id="modules" class="module-map section" aria-label="Odoo Module Map">
+  <div class="container">
+    <h2 class="section-title reveal">Odoo <span class="accent">Module Map</span></h2>
+    <p class="section-subtitle reveal">
+      Select any module to see my hands-on implementation work across Core 48 client engagements.
+    </p>
+
+    {% set module_items = [
+      {
+        "id": "sales",
+        "name": "Sales",
+        "icon": "trending-up",
+        "summary": "Delivered end-to-end Sales & CRM ERP implementations with business process analysis, requirement gathering, and workflow customisation.",
+        "projects": "Core 48 ERP Implementations"
+      },
+      {
+        "id": "crm",
+        "name": "CRM",
+        "icon": "users",
+        "summary": "Configured and delivered Leads/CRM pipelines for student admissions (Saegis University) and incoming sales opportunities (Unicol).",
+        "projects": "Saegis University · Unicol"
+      },
+      {
+        "id": "inventory",
+        "name": "Inventory",
+        "icon": "package",
+        "summary": "Set up GRN (Goods Receipt Note) processing workflows and inventory tracking aligned with production and procurement cycles.",
+        "projects": "Unicol"
+      },
+      {
+        "id": "purchase",
+        "name": "Purchase",
+        "icon": "shopping-cart",
+        "summary": "Configured Odoo Purchase and GRN workflows to connect procurement with manufacturing and invoicing.",
+        "projects": "Unicol"
+      },
+      {
+        "id": "hr-payroll",
+        "name": "HR / Payroll",
+        "icon": "briefcase",
+        "summary": "Configured and customised HR, Payroll, Employees, and Contracts in Python & XML for garment-sector salary structures, leave policies, and employee data migration.",
+        "projects": "Aitken Spence Garment"
+      },
+      {
+        "id": "manufacturing",
+        "name": "Manufacturing",
+        "icon": "factory",
+        "summary": "Configured Bills of Materials (BOM) and production workflows for industrial manufacturing, supported by UAT and end-user training.",
+        "projects": "Unicol"
+      },
+      {
+        "id": "accounting",
+        "name": "Accounting",
+        "icon": "file-text",
+        "summary": "Configured invoicing flows aligned with procurement and production cycles, applying Odoo Accounting fundamentals.",
+        "projects": "Unicol"
+      }
+    ] %}
+
+    <div class="module-tiles" role="group" aria-label="Odoo modules">
+      {% for mod in module_items %}
+      <button
+        type="button"
+        class="module-tile glass-card reveal{% if loop.first %} active{% endif %}"
+        data-module="{{ mod.id }}"
+        data-title="{{ mod.name }}"
+        data-summary="{{ mod.summary }}"
+        data-projects="{{ mod.projects }}"
+        aria-expanded="{{ 'true' if loop.first else 'false' }}"
+        aria-controls="module-detail-panel"
+      >
+        <span class="module-tile-icon" aria-hidden="true">{{ svg_icon(mod.icon, 22) }}</span>
+        <span class="module-tile-name">{{ mod.name }}</span>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div
+      id="module-detail-panel"
+      class="module-detail-panel glass-card reveal"
+      role="region"
+      aria-live="polite"
+      aria-label="Selected module details"
+    >
+      <div class="module-detail-top">
+        <h3 id="module-detail-title" class="module-detail-title">{{ module_items[0].name }}</h3>
+        <span id="module-detail-projects" class="module-detail-badge">{{ module_items[0].projects }}</span>
+      </div>
+      <p id="module-detail-summary" class="module-detail-summary">{{ module_items[0].summary }}</p>
+    </div>
+
+  </div>
+</section>

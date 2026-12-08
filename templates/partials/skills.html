@@ -1,48 +1,71 @@
-<!-- ── Skills section ─────────────────────────────────────────────────────── -->
+{# Skills section #}
+{% from "partials/icons.html" import svg_icon %}
+{% set skill_icon_map = {
+  'Odoo / ERP': 'layers',
+  'Odoo Modules': 'package',
+  'Backend & Dev': 'code',
+  'Cloud & Networking': 'cloud',
+  'Delivery & Collaboration': 'users',
+  'Tools': 'wrench'
+} %}
 <section id="skills" class="skills section" aria-label="Skills">
   <div class="container">
-    <h2 class="section-title reveal">My <span class="accent">Skills</span></h2>
+    <h2 class="section-title reveal">Technical <span class="accent">Skills</span></h2>
+
+    {# Tech-tag marquee #}
+    <div class="tech-marquee reveal" aria-label="Core technologies">
+      <div class="marquee-track">
+        {% set marquee_tags = ['Odoo Community & Enterprise', 'Python', 'Odoo ORM', 'XML Views & QWeb', 'PostgreSQL', 'Sales & CRM', 'Inventory & Purchase', 'HR & Payroll', 'Manufacturing (BOM)', 'FRS & UAT', 'Git & GitHub'] %}
+        {% for _ in range(2) %}
+          <ul class="marquee-list" role="list" {% if loop.index == 2 %}aria-hidden="true"{% endif %}>
+            {% for tag in marquee_tags %}
+            <li class="marquee-pill">{{ tag }}</li>
+            {% endfor %}
+          </ul>
+        {% endfor %}
+      </div>
+    </div>
 
     <div class="skills-grid">
-
-      <!-- Languages -->
-      <div class="skill-category reveal">
-        <h3 class="skill-category-title">Languages</h3>
-        <ul class="skill-list" role="list">
-          <li class="skill-item"><span class="skill-icon">🐍</span> Python</li>
-          <li class="skill-item"><span class="skill-icon">☕</span> Java</li>
-          <li class="skill-item"><span class="skill-icon">🌐</span> JavaScript</li>
-          <li class="skill-item"><span class="skill-icon">🎨</span> HTML5 / CSS3</li>
-          <li class="skill-item"><span class="skill-icon">🗃️</span> SQL</li>
-          <!-- TODO: add/remove languages -->
-        </ul>
-      </div>
-
-      <!-- Frameworks & Libraries -->
-      <div class="skill-category reveal">
-        <h3 class="skill-category-title">Frameworks &amp; Libraries</h3>
-        <ul class="skill-list" role="list">
-          <li class="skill-item"><span class="skill-icon">🌶️</span> Flask</li>
-          <li class="skill-item"><span class="skill-icon">⚛️</span> React</li>
-          <li class="skill-item"><span class="skill-icon">🧩</span> Spring Boot</li>
-          <li class="skill-item"><span class="skill-icon">🔢</span> NumPy / Pandas</li>
-          <!-- TODO: add/remove frameworks -->
-        </ul>
-      </div>
-
-      <!-- Tools & Platforms -->
-      <div class="skill-category reveal">
-        <h3 class="skill-category-title">Tools &amp; Platforms</h3>
-        <ul class="skill-list" role="list">
-          <li class="skill-item"><span class="skill-icon">🐙</span> Git &amp; GitHub</li>
-          <li class="skill-item"><span class="skill-icon">🐳</span> Docker</li>
-          <li class="skill-item"><span class="skill-icon">☁️</span> AWS (basics)</li>
-          <li class="skill-item"><span class="skill-icon">🗄️</span> MySQL / PostgreSQL</li>
-          <li class="skill-item"><span class="skill-icon">🛠️</span> VS Code / IntelliJ</li>
-          <!-- TODO: add/remove tools -->
-        </ul>
-      </div>
-
+      {% for group in site.skills %}
+        {% if config.DEBUG or not is_todo(group.category) %}
+        <div class="skill-category glass-card reveal">
+          <h3 class="skill-category-title">
+            {{ svg_icon(skill_icon_map.get(group.category, 'code'), 18) }}
+            <span>{{ group.category | todo }}</span>
+          </h3>
+          <ul class="skill-list" role="list">
+            {% for item in group['items'] %}
+              {% if config.DEBUG or not is_todo(item) %}
+              <li class="skill-item">{{ item | todo }}</li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      {% endfor %}
     </div>
+
+    {# Signature Feature 5: Generic Odoo model-extension example (not client code) #}
+    <div class="code-card glass-card reveal" aria-label="Example Odoo ORM model extension snippet">
+      <div class="code-card-header">
+        <div class="code-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <span class="code-filename">models/res_partner.py</span>
+        <span class="code-badge">Example pattern &middot; Generic demo (not client code)</span>
+      </div>
+      <pre class="code-pre"><code><span class="tok-kw">from</span> odoo <span class="tok-kw">import</span> fields, models
+
+
+<span class="tok-kw">class</span> <span class="tok-cls">ResPartner</span>(models.Model):
+    _inherit = <span class="tok-str">"res.partner"</span>
+
+    x_implementation_notes = fields.Text(
+        string=<span class="tok-str">"Implementation Notes"</span>,
+        help=<span class="tok-str">"Generic example showing Odoo _inherit extension."</span>,
+    )</code></pre>
+    </div>
+
   </div>
 </section>
