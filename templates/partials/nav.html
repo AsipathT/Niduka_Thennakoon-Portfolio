@@ -1,31 +1,37 @@
-<!-- ── Navbar partial ──────────────────────────────────────────────────────── -->
+{# Navbar partial #}
 <header class="navbar" role="banner">
   <nav class="nav-container" aria-label="Primary navigation">
 
-    <!-- Logo / brand -->
-    <a href="#hero" class="nav-logo" aria-label="Niduka Thennakoon – home">
-      NT<span class="accent">.</span>
+    <a href="{{ url_for('index') }}#hero" class="nav-logo" aria-label="{{ site.person.name }} – home">
+      {{ site.meta.favicon_initials }}<span class="accent">.</span>
     </a>
 
-    <!-- Desktop nav links -->
     <ul class="nav-links" role="list">
-      <li><a href="#about"      class="nav-link">About</a></li>
-      <li><a href="#skills"     class="nav-link">Skills</a></li>
-      <li><a href="#projects"   class="nav-link">Projects</a></li>
-      <li><a href="#experience" class="nav-link">Experience</a></li>
-      <li><a href="#contact"    class="nav-link">Contact</a></li>
+      <li><a href="{{ url_for('index') }}#about"          class="nav-link">About</a></li>
+      <li><a href="{{ url_for('index') }}#skills"         class="nav-link">Skills</a></li>
+      <li><a href="{{ url_for('index') }}#projects"       class="nav-link">Projects</a></li>
+      <li><a href="{{ url_for('index') }}#experience"     class="nav-link">Experience</a></li>
+      <li><a href="{{ url_for('index') }}#certifications" class="nav-link">Certifications</a></li>
+      <li><a href="{{ url_for('index') }}#contact"        class="nav-link">Contact</a></li>
     </ul>
 
-    <!-- Right controls -->
     <div class="nav-actions">
-      <!-- Theme toggle -->
+      <a
+        href="{{ url_for('download_cv') }}"
+        download="{{ site.person.cv_filename }}"
+        class="btn btn-sm btn-outline nav-cv-btn"
+        aria-label="Download {{ site.person.name }} CV (PDF)"
+      >
+        Download CV
+      </a>
+
       <button
         id="theme-toggle"
+        type="button"
         class="btn-icon"
         aria-label="Toggle dark/light theme"
         title="Toggle theme"
       >
-        <!-- Sun icon (shown in dark mode) -->
         <svg class="icon icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="5"/>
           <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
@@ -33,15 +39,14 @@
           <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
           <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
         </svg>
-        <!-- Moon icon (shown in light mode) -->
         <svg class="icon icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
       </button>
 
-      <!-- Mobile hamburger -->
       <button
         id="nav-toggle"
+        type="button"
         class="btn-icon nav-hamburger"
         aria-label="Open navigation menu"
         aria-expanded="false"
@@ -55,14 +60,25 @@
 
   </nav>
 
-  <!-- Mobile menu -->
   <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
     <ul role="list">
-      <li><a href="#about"      class="nav-link" tabindex="-1">About</a></li>
-      <li><a href="#skills"     class="nav-link" tabindex="-1">Skills</a></li>
-      <li><a href="#projects"   class="nav-link" tabindex="-1">Projects</a></li>
-      <li><a href="#experience" class="nav-link" tabindex="-1">Experience</a></li>
-      <li><a href="#contact"    class="nav-link" tabindex="-1">Contact</a></li>
+      <li><a href="{{ url_for('index') }}#about"          class="nav-link" tabindex="-1">About</a></li>
+      <li><a href="{{ url_for('index') }}#skills"         class="nav-link" tabindex="-1">Skills</a></li>
+      <li><a href="{{ url_for('index') }}#projects"       class="nav-link" tabindex="-1">Projects</a></li>
+      <li><a href="{{ url_for('index') }}#experience"     class="nav-link" tabindex="-1">Experience</a></li>
+      <li><a href="{{ url_for('index') }}#certifications" class="nav-link" tabindex="-1">Certifications</a></li>
+      <li><a href="{{ url_for('index') }}#contact"        class="nav-link" tabindex="-1">Contact</a></li>
+      <li class="mobile-menu-cv">
+        <a
+          href="{{ url_for('download_cv') }}"
+          download="{{ site.person.cv_filename }}"
+          class="btn btn-sm btn-primary"
+          tabindex="-1"
+          aria-label="Download {{ site.person.name }} CV (PDF)"
+        >
+          Download CV
+        </a>
+      </li>
     </ul>
   </div>
 </header>

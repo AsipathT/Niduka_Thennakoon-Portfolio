@@ -1,30 +1,31 @@
-<!-- ── Hero section ───────────────────────────────────────────────────────── -->
+{# Hero section #}
 <section id="hero" class="hero section" aria-label="Introduction">
   <div class="hero-content reveal">
-    <p class="hero-greeting">Hi, I'm</p>
-    <h1 class="hero-name">Niduka Thennakoon</h1>
-    <!-- Typing animation; JS cycles through roles defined in main.js -->
+    <p class="hero-greeting">{{ site.hero.greeting }}</p>
+    <h1 class="hero-name">{{ site.person.name }}</h1>
+    <p class="hero-role">{{ site.person.tagline }}</p>
     <h2 class="hero-tagline">
-      <span class="typing-prefix">I </span>
-      <span id="typed-text" class="typed accent"></span>
+      <span id="typed-text" class="typed accent" data-roles='{{ site.hero.typing_roles | tojson }}'>{{ site.hero.typing_roles[0] }}</span>
       <span class="cursor" aria-hidden="true">|</span>
     </h2>
     <p class="hero-pitch">
-      Associate Software Engineer &amp; BSc (Hons) Information Technology student at SLIIT, Sri Lanka.
-      I build clean, performant, and user-friendly software - from backend APIs to polished UIs.
+      {{ site.hero.pitch }}
     </p>
 
     <div class="hero-cta" role="group" aria-label="Call to action buttons">
-      <a href="#projects" class="btn btn-primary">View Projects</a>
-      <!-- TODO: replace href with the actual path to your CV PDF -->
-      <a href="/static/files/Niduka_Thennakoon_CV.pdf" class="btn btn-outline" download aria-label="Download CV (PDF)">
+      <a
+        href="{{ url_for('download_cv') }}"
+        download="{{ site.person.cv_filename }}"
+        class="btn btn-primary"
+        aria-label="Download {{ site.person.name }} CV (PDF)"
+      >
         Download CV
       </a>
-      <a href="#contact" class="btn btn-ghost">Contact Me</a>
+      <a href="#projects" class="btn btn-outline">View Projects</a>
+      <a href="#contact" class="btn btn-ghost">Contact</a>
     </div>
   </div>
 
-  <!-- Decorative floating blobs (CSS animated) -->
   <div class="hero-bg-blob blob-1" aria-hidden="true"></div>
   <div class="hero-bg-blob blob-2" aria-hidden="true"></div>
 </section>
