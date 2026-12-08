@@ -1,52 +1,55 @@
-<!-- ── Experience & Education section ─────────────────────────────────────── -->
+{# Experience & Education timeline #}
 <section id="experience" class="experience section" aria-label="Experience and Education">
   <div class="container">
     <h2 class="section-title reveal">Experience &amp; <span class="accent">Education</span></h2>
 
     <div class="timeline">
+      {% for item in site.experience %}
+        {% set show_start = item.date_start and (config.DEBUG or not is_todo(item.date_start)) %}
+        {% set show_end   = item.date_end   and (config.DEBUG or not is_todo(item.date_end)) %}
+        {% set visible_bullets = item.bullets | select('ne', '') | list %}
 
-      <!-- ── Education ───────────────────────────── -->
-      <div class="timeline-item reveal" data-type="education">
-        <div class="timeline-dot" aria-hidden="true"></div>
-        <div class="timeline-content">
-          <span class="timeline-badge">Education</span>
-          <h3 class="timeline-title">BSc (Hons) Software Engineering</h3>
-          <p class="timeline-org">Sri Lanka Institute of Information Technology (SLIIT)</p>
-          <p class="timeline-date">2022 – Present</p>
-          <p class="timeline-desc">
-            <!-- TODO: add GPA or relevant coursework -->
-            Studying software engineering with a focus on full-stack development, algorithms, and software architecture.
-          </p>
-        </div>
-      </div>
+        <article class="timeline-item reveal" data-type="{{ item.type }}">
+          <div class="timeline-dot" aria-hidden="true"></div>
+          <div class="timeline-content">
+            <span class="timeline-badge">
+              {{ 'Work Experience' if item.type == 'work' else 'Education' }}
+            </span>
 
-      <!-- ── Internship (TODO) ───────────────────── -->
-      <div class="timeline-item reveal" data-type="work">
-        <div class="timeline-dot" aria-hidden="true"></div>
-        <div class="timeline-content">
-          <span class="timeline-badge">Work</span>
-          <!-- TODO: replace with your actual internship / job details -->
-          <h3 class="timeline-title">Associate Software Engineer</h3>
-          <p class="timeline-org">TODO: Company Name</p>
-          <p class="timeline-date">TODO: Start – End</p>
-          <p class="timeline-desc">
-            TODO: 1–2 sentences describing your role, responsibilities, and key achievements.
-          </p>
-        </div>
-      </div>
+            <h3 class="timeline-title">{{ item.title | todo }}</h3>
+            <p class="timeline-org">
+              {{ item.org | todo }}
+              {% if item.org_location and (config.DEBUG or not is_todo(item.org_location)) %}
+                <span class="timeline-loc">&middot; {{ item.org_location | todo }}</span>
+              {% endif %}
+            </p>
 
-      <!-- ── Certification (TODO) ───────────────── -->
-      <div class="timeline-item reveal" data-type="cert">
-        <div class="timeline-dot" aria-hidden="true"></div>
-        <div class="timeline-content">
-          <span class="timeline-badge">Certification</span>
-          <!-- TODO: replace with real certifications -->
-          <h3 class="timeline-title">TODO: Certification Name</h3>
-          <p class="timeline-org">TODO: Issuing Organisation</p>
-          <p class="timeline-date">TODO: Year</p>
-        </div>
-      </div>
+            {% if show_start and show_end %}
+              <p class="timeline-date">{{ item.date_start | todo }} &ndash; {{ item.date_end | todo }}</p>
+            {% elif show_start %}
+              <p class="timeline-date">{{ item.date_start | todo }}</p>
+            {% elif show_end %}
+              <p class="timeline-date">{{ item.date_end | todo }}</p>
+            {% endif %}
 
+            {% set has_bullets = namespace(found=false) %}
+            {% for b in item.bullets %}
+              {% if config.DEBUG or not is_todo(b) %}{% set has_bullets.found = true %}{% endif %}
+            {% endfor %}
+
+            {% if has_bullets.found %}
+            <ul class="timeline-bullets">
+              {% for b in item.bullets %}
+                {% if config.DEBUG or not is_todo(b) %}
+                <li>{{ b | todo }}</li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
     </div>
+
   </div>
 </section>
