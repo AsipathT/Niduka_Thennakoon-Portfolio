@@ -22,19 +22,14 @@ Open `http://127.0.0.1:5000`. Keep `.env` local; never commit secrets.
 4. Add the values for the `sync: false` environment variables in the Render dashboard.
 5. Deploy and check the home page, a project page, `/cv`, `/sitemap.xml`, and `/robots.txt`.
 
-The current contact implementation uses SMTP. It reads the SMTP environment variables listed below. `BREVO_API_KEY` and `MAIL_SENDER` are declared in `render.yaml` as requested but are not consumed by the current mailer.
+The contact implementation uses the Resend Python SDK. It reads the environment variables listed below.
 
 ### Required environment variable names
 
 - `SECRET_KEY`
-- `BREVO_API_KEY`
+- `RESEND_API_KEY`
 - `MAIL_SENDER`
 - `MAIL_RECIPIENT`
-- `MAIL_SERVER`
-- `MAIL_PORT`
-- `MAIL_USE_TLS`
-- `MAIL_USERNAME`
-- `MAIL_PASSWORD`
 - `TRUST_PROXY`
 
 Keep `FLASK_DEBUG` unset in production. Render's manifest sets `TRUST_PROXY=true`.

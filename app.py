@@ -10,7 +10,7 @@ Responsibilities
 - Apply show_client_name privacy rule via a helper (not in templates).
 - Routes: / | /project/<slug> | /contact (POST) | /cv | custom 404.
 - /contact: server-side validation, honeypot, per-IP rate limiting (in-memory),
-  SMTP via environment variables. Credentials are never logged.
+  Resend API email delivery via environment variables. Credentials are never logged.
 - /cv: serve CV as download; friendly 404 if the file is missing.
 """
 
@@ -21,18 +21,16 @@ import json
 import logging
 import os
 import re
-import smtplib
 import sys
 import time
 import traceback
 from collections import defaultdict
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 from pathlib import Path
 from threading import Lock
 
 from dotenv import load_dotenv
 from markupsafe import Markup, escape
+import resend
 from werkzeug.middleware.proxy_fix import ProxyFix
 from flask import (
     Flask,
@@ -57,18 +55,14 @@ logger = logging.getLogger("portfolio")
 
 REQUIRED_ENV_VARS = (
     "SECRET_KEY",
-    "MAIL_SERVER",
-    "MAIL_PORT",
-    "MAIL_USE_TLS",
-    "MAIL_USERNAME",
-    "MAIL_PASSWORD",
+    "RESEND_API_KEY",
+    "MAIL_SENDER",
     "MAIL_RECIPIENT",
 )
 
 _PLACEHOLDER_VALUES = {
     "change-me-to-a-random-secret",
     "your-email@gmail.com",
-    "your-app-password",
 }
 
 
@@ -77,12 +71,19 @@ def _env_presence_summary() -> dict[str, bool]:
     return {var: bool((os.getenv(var) or "").strip()) for var in REQUIRED_ENV_VARS}
 
 
-def _is_smtp_configured() -> bool:
-    """Return True if essential SMTP credentials are set and not placeholders."""
-    user = (os.getenv("MAIL_USERNAME") or "").strip()
-    pwd  = (os.getenv("MAIL_PASSWORD") or "").strip()
-    srv  = (os.getenv("MAIL_SERVER")   or "").strip()
-    return bool(user and pwd and srv and user not in _PLACEHOLDER_VALUES and pwd not in _PLACEHOLDER_VALUES)
+def _is_resend_configured() -> bool:
+    """Return True if all essential Resend settings are set and not placeholders."""
+    api_key = (os.getenv("RESEND_API_KEY") or "").strip()
+    sender = (os.getenv("MAIL_SENDER") or "").strip()
+    recipient = (os.getenv("MAIL_RECIPIENT") or "").strip()
+    return bool(
+        api_key
+        and sender
+        and recipient
+        and api_key not in _PLACEHOLDER_VALUES
+        and sender not in _PLACEHOLDER_VALUES
+        and recipient not in _PLACEHOLDER_VALUES
+    )
 
 
 logger.info("Environment file exists (%s): %s", ENV_PATH.name, ENV_PATH.is_file())
@@ -99,9 +100,9 @@ if _trust_proxy:
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 logger.info("ProxyFix enabled: %s", _trust_proxy)
 
-if app.debug and not _is_smtp_configured():
+if app.debug and not _is_resend_configured():
     logger.warning(
-        "SMTP is not configured (missing or placeholder MAIL_USERNAME / MAIL_PASSWORD). "
+        "Resend is not configured (missing or placeholder RESEND_API_KEY / MAIL_SENDER / MAIL_RECIPIENT). "
         "Contact form emails will fall back to data/messages_failed.jsonl."
     )
 
@@ -315,70 +316,40 @@ def _validate_contact(data: dict) -> list[str]:
 
 
 _failed_msg_lock = Lock()
-SMTP_TIMEOUT_SECONDS = 15
 
 
-def _get_smtp_config() -> dict:
-    """
-    Read SMTP settings from environment variables.
-    Strips surrounding whitespace from all fields (including password).
-    """
-    mail_server    = (os.getenv("MAIL_SERVER",    "smtp.gmail.com") or "").strip()
-    mail_port_raw  = (os.getenv("MAIL_PORT",      "587") or "587").strip()
-    mail_port      = int(mail_port_raw)
-    use_tls        = (os.getenv("MAIL_USE_TLS",   "True") or "True").strip().lower() == "true"
-    mail_username  = (os.getenv("MAIL_USERNAME",  "") or "").strip()
-    mail_password  = (os.getenv("MAIL_PASSWORD",  "") or "").strip()
-    mail_recipient = (os.getenv("MAIL_RECIPIENT", "") or mail_username).strip()
+class ResendEmailError(Exception):
+    """Safe, sanitized wrapper for Resend API failures."""
+
+    def __init__(self, status_code: object = None, error_code: object = None) -> None:
+        super().__init__("Resend API request failed")
+        self.status_code = status_code
+        self.error_code = error_code
+
+
+def _get_resend_config() -> dict:
+    """Read Resend settings from environment variables, stripping whitespace."""
+    api_key = (os.getenv("RESEND_API_KEY") or "").strip()
+    sender = (os.getenv("MAIL_SENDER") or "").strip()
+    recipient = (os.getenv("MAIL_RECIPIENT") or "").strip()
+
+    if not api_key or not sender or not recipient:
+        raise ValueError(
+            "Missing required Resend configuration "
+            "(RESEND_API_KEY/MAIL_SENDER/MAIL_RECIPIENT)."
+        )
 
     return {
-        "server":    mail_server,
-        "port":      mail_port,
-        "use_tls":   use_tls,
-        "username":  mail_username,
-        "password":  mail_password,
-        "recipient": mail_recipient,
+        "api_key": api_key,
+        "sender": sender,
+        "recipient": recipient,
     }
 
 
-def _open_smtp_connection(cfg: dict) -> smtplib.SMTP:
-    """
-    Open an authenticated SMTP connection supporting both:
-      - port 465 -> smtplib.SMTP_SSL (implicit TLS)
-      - port 587 (or other) -> smtplib.SMTP + starttls() when use_tls is True
-    Sets timeout=15 on the connection.
-    """
-    if not cfg["server"] or not cfg["username"] or not cfg["password"]:
-        raise ValueError("Missing required SMTP configuration (MAIL_SERVER/MAIL_USERNAME/MAIL_PASSWORD).")
-
-    if cfg["port"] == 465:
-        server = smtplib.SMTP_SSL(cfg["server"], cfg["port"], timeout=SMTP_TIMEOUT_SECONDS)
-        server.ehlo()
-    else:
-        server = smtplib.SMTP(cfg["server"], cfg["port"], timeout=SMTP_TIMEOUT_SECONDS)
-        server.ehlo()
-        if cfg["use_tls"] or cfg["port"] == 587:
-            server.starttls()
-            server.ehlo()
-
-    server.login(cfg["username"], cfg["password"])
-    return server
-
-
 def _send_email(name: str, email: str, message: str) -> None:
-    """
-    Send the contact form email via SMTP.
-
-    Credentials are read from environment variables at call time –
-    they are NEVER logged or included in exception messages surfaced to users.
-    """
-    cfg = _get_smtp_config()
-
-    msg = MIMEMultipart("alternative")
-    msg["Subject"]  = f"[Portfolio] Message from {name}"
-    msg["From"]     = cfg["username"]
-    msg["To"]       = cfg["recipient"]
-    msg["Reply-To"] = email  # so I can reply directly to the sender
+    """Send a contact form email through the Resend API."""
+    cfg = _get_resend_config()
+    resend.api_key = cfg["api_key"]
 
     body = (
         f"Name:    {name}\n"
@@ -386,22 +357,26 @@ def _send_email(name: str, email: str, message: str) -> None:
         f"{'─' * 40}\n\n"
         f"{message}\n"
     )
-    msg.attach(MIMEText(body, "plain", "utf-8"))
 
-    with _open_smtp_connection(cfg) as server:
-        server.sendmail(cfg["username"], cfg["recipient"], msg.as_string())
-
-
-def _test_smtp_login() -> None:
-    """Connect and authenticate to SMTP without sending a message."""
-    cfg = _get_smtp_config()
-    with _open_smtp_connection(cfg):
-        pass
+    try:
+        resend.Emails.send({
+            "from": cfg["sender"],
+            "to": [cfg["recipient"]],
+            "subject": f"[Portfolio] Message from {name}",
+            "reply_to": email,
+            "text": body,
+        })
+    except Exception as exc:
+        status_code = getattr(exc, "status_code", None)
+        if status_code is None:
+            status_code = getattr(exc, "status", None)
+        error_code = getattr(exc, "code", None)
+        raise ResendEmailError(status_code=status_code, error_code=error_code) from exc
 
 
 def _save_failed_message(name: str, email: str, message: str) -> bool:
     """
-    Fallback persistence when SMTP fails: append validated message as a JSON line
+    Fallback persistence when email delivery fails: append validated message as a JSON line
     to data/messages_failed.jsonl so no message is ever lost.
     Returns True only if the write succeeds.
     """
@@ -507,7 +482,7 @@ def contact():
       1. Honeypot field (`_trap`) – bots fill it; humans don't see it.
       2. Per-IP rate limiting (5 submissions per 10 minutes, in-memory).
       3. Server-side field validation (length, email regex).
-      4. SMTP credentials from environment only; never logged.
+      4. Resend credentials from environment only; never logged.
 
     Returns JSON for AJAX submission.
     """
@@ -543,10 +518,28 @@ def contact():
     try:
         _send_email(name, email, message)
         logger.info("Contact email sent (IP: %s)", ip)
+    except ResendEmailError as exc:
+        logger.error(
+            "Resend API failure sending contact email (IP: %s, status=%s, code=%s)",
+            ip,
+            exc.status_code or "unknown",
+            exc.error_code or "unknown",
+        )
+        if _save_failed_message(name, email, message):
+            return jsonify({
+                "ok": False,
+                "saved": True,
+                "message": "Email delivery is temporarily unavailable, but your message was saved, I'll reply soon.",
+            }), 502
+        return jsonify({
+            "ok": False,
+            "saved": False,
+            "errors": ["Message could not be sent right now. Please try again later or email me directly."],
+        }), 502
     except Exception as exc:
         # Log only exception type and frame line numbers – never credentials or message content.
         logger.error(
-            "SMTP failure sending contact email (IP: %s): %s",
+            "Resend delivery setup failure (IP: %s): %s",
             ip,
             _format_safe_tb(exc),
         )
@@ -565,7 +558,7 @@ def contact():
     return jsonify({"ok": True, "message": "Thanks! I'll get back to you soon."}), 200
 
 
-# ── Health & local SMTP verification ──────────────────────────────────────────
+# ── Health & local Resend verification ───────────────────────────────────────
 @app.route("/health")
 def health():
     """Basic health check + boolean env status (debug mode only; 404 in production)."""
@@ -574,26 +567,28 @@ def health():
     return jsonify({
         "ok": True,
         "env_set": _env_presence_summary(),
-        "smtp_configured": _is_smtp_configured(),
+        "resend_configured": _is_resend_configured(),
     }), 200
 
 
-@app.route("/health/smtp")
-def health_smtp():
+@app.route("/health/resend")
+def health_resend():
     """
-    Local diagnostic endpoint to verify SMTP login without sending an email. (debug only)
-    Never logs or returns credentials.
+    Local diagnostic endpoint to verify Resend configuration without sending email.
+    (debug only) Never logs or returns credentials.
     """
     if not app.debug:
         abort(404)
     try:
-        _test_smtp_login()
-        return jsonify({"ok": True, "smtp": "login_ok"}), 200
+        _get_resend_config()
+        if not _is_resend_configured():
+            raise ValueError("Resend configuration is incomplete.")
+        return jsonify({"ok": True, "resend": "configured"}), 200
     except Exception as exc:
-        logger.warning("SMTP health check failed: %s", _format_safe_tb(exc))
+        logger.warning("Resend health check failed: %s", _format_safe_tb(exc))
         return jsonify({
             "ok": False,
-            "smtp": "login_failed",
+            "resend": "not_configured",
             "error_type": type(exc).__name__,
         }), 502
 
