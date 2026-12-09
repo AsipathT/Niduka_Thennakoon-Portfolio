@@ -115,22 +115,35 @@ CV_FILENAME  = "Niduka_Thennakoon_CV.pdf"
 # 1.  DATA LOADING  (once at startup)
 # ==============================================================================
 
-def _load_json(path: Path, label: str) -> dict | list:
-    """Load a JSON file and exit with a clear message if it is missing or broken."""
+_DATA_LOAD_ERRORS: list[str] = []
+
+
+def _load_json(path: Path, label: str, fallback: dict | list) -> dict | list:
+    """Load JSON read-only, retaining a safe fallback when data is unavailable."""
     try:
         with path.open(encoding="utf-8") as fh:
             return json.load(fh)
-    except FileNotFoundError:
-        logger.critical("Required data file not found: %s", path)
-        sys.exit(1)
+    except OSError as exc:
+        _DATA_LOAD_ERRORS.append(label)
+        logger.error("Unable to read data file %s (%s).", label, type(exc).__name__)
+        return fallback
     except json.JSONDecodeError as exc:
         logger.critical("JSON parse error in %s: %s", label, exc)
         sys.exit(1)
 
 
 # Load data at import time so every request finds it in memory.
-SITE_CONFIG: dict  = _load_json(DATA_DIR / "site_config.json", "site_config.json")
-PROJECTS_RAW: list = _load_json(DATA_DIR / "projects.json",    "projects.json")
+SITE_CONFIG: dict  = _load_json(DATA_DIR / "site_config.json", "site_config.json", {})
+PROJECTS_RAW: list = _load_json(DATA_DIR / "projects.json", "projects.json", [])
+DATA_READY = not _DATA_LOAD_ERRORS
+
+
+@app.before_request
+def require_portfolio_data() -> Response | None:
+    """Avoid rendering incomplete pages if required data files are unavailable."""
+    if not DATA_READY and request.endpoint != "static":
+        return Response("Portfolio data is temporarily unavailable.", status=503, mimetype="text/plain")
+    return None
 
 # Build a slug→project lookup for O(1) access.
 PROJECTS_BY_SLUG: dict[str, dict] = {p["slug"]: p for p in PROJECTS_RAW}
@@ -646,4 +659,4 @@ def internal_error(exc):
 
 if __name__ == "__main__":
     is_dev = app.debug
-    app.run(debug=is_dev, port=5000)
+    app.run(debug=is_dev, port=int(os.getenv("PORT", "5000") or "5000"))
