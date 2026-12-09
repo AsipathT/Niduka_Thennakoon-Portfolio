@@ -74,8 +74,8 @@
     "tech": ["Odoo 19", "Product Manufacturing", "Purchasing"],
     "what_i_did": ["TODO: Add verified contribution details."],
     "outcome": "TODO: Add a verified outcome.",
-    "image": "/static/images/projects/manufacturing-erp.png",
-    "show_client_name": false,
+    "image": "/static/images/projects/opensource-placeholder.png",
+    "show_client_name": true,
     "github": "",
     "live": "",
     "featured": true

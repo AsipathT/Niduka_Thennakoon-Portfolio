@@ -104,6 +104,9 @@ check("Private: sector label used in title", "Test Sector" in priv_result["title
 check("Public:  title unchanged",            pub_result["title"] == "Real Client – HR")
 check("Public:  _client_hidden is False",    pub_result["_client_hidden"] is False)
 check("Original dict NOT mutated",           private_proj["title"] == "ACME Corp – HR")
+check("K Plus project title is shown publicly",
+      apply_privacy(PROJECTS_BY_SLUG["k-plus-manufacturing-erp"])["title"]
+      == "K Plus – Product Manufacturing ERP")
 
 # ── public_projects ordering ──────────────────────────────────
 print("\n[3] public_projects helper")
