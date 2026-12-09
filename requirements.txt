@@ -1,20 +1,8 @@
-# ──────────────────────────────────────────────────────────────────────────────
-# requirements.txt – Niduka Thennakoon Portfolio
-# Pin exact versions for reproducible installs.
-# To upgrade: pip install --upgrade <package>, then update the pin here.
-# ──────────────────────────────────────────────────────────────────────────────
+# Runtime dependencies. Keep versions pinned for reproducible deployments.
 
-# Web framework
 Flask==3.1.0
-
-# WSGI toolkit (Flask dependency, pinned for stability)
 Werkzeug==3.1.9
-
-# Template engine (Flask dependency)
 Jinja2==3.1.6
-
-# Environment variable loader
 python-dotenv==1.0.1
-
-# Optional: static-site export (run freeze.py to generate /build)
-Frozen-Flask==1.0.1
+gunicorn==23.0.0
+resend==2.17.0

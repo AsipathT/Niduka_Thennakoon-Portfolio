@@ -8,13 +8,16 @@ Run with: venv\\Scripts\\python.exe test_routes.py
 import json
 import os
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 # Ensure the app can load – set a test secret key
 os.environ.setdefault("SECRET_KEY", "test-secret-key")
 os.environ.setdefault("FLASK_ENV", "development")
 
-from app import app, apply_privacy, public_projects, _is_rate_limited, _validate_contact, SITE_CONFIG, PROJECTS_RAW, PROJECTS_BY_SLUG
+import app as portfolio_app
+from app import app, apply_privacy, public_projects, _is_rate_limited, _validate_contact, _load_json, SITE_CONFIG, PROJECTS_RAW, PROJECTS_BY_SLUG
 
 PASS = "PASS"
 FAIL = "FAIL"
@@ -48,6 +51,40 @@ check("Projects are divided into four client and nine university projects",
 check("Every project has a non-empty tech array and image path",
       all(isinstance(p["tech"], list) and p["tech"] and p["image"]
           and os.path.exists(p["image"].lstrip("/")) for p in PROJECTS_RAW))
+check("Exported app is a WSGI-callable Flask application",
+      callable(app) and hasattr(app, "wsgi_app"))
+missing_fallback = _load_json(
+    Path("missing_data_dir_for_test") / "site_config.json",
+    "missing_data_dir_for_test/site_config.json",
+    {},
+)
+check("Missing data file uses its safe fallback", missing_fallback == {})
+if "missing_data_dir_for_test/site_config.json" in portfolio_app._DATA_LOAD_ERRORS:
+    portfolio_app._DATA_LOAD_ERRORS.remove("missing_data_dir_for_test/site_config.json")
+
+original_data_ready = portfolio_app.DATA_READY
+portfolio_app.DATA_READY = False
+try:
+    with app.test_client() as c:
+        missing_data_response = c.get("/")
+    check("Missing portfolio data returns a graceful 503",
+          missing_data_response.status_code == 503
+          and b"temporarily unavailable" in missing_data_response.data)
+finally:
+    portfolio_app.DATA_READY = original_data_ready
+
+original_data_dir = portfolio_app.DATA_DIR
+with tempfile.TemporaryDirectory() as temp_dir:
+    blocked_data_dir = Path(temp_dir) / "not-a-directory"
+    blocked_data_dir.write_text("blocker", encoding="utf-8")
+    portfolio_app.DATA_DIR = blocked_data_dir
+    try:
+        fallback_saved = portfolio_app._save_failed_message(
+            "Test", "test@example.com", "A test message."
+        )
+    finally:
+        portfolio_app.DATA_DIR = original_data_dir
+check("Unavailable fallback storage fails safely", fallback_saved is False)
 
 # ── Privacy helper ────────────────────────────────────────────
 print("\n[2] Privacy helper (apply_privacy)")

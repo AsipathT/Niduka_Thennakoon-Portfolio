@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: niduka-thennakoon-portfolio
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --timeout 60
+    envVars:
+      - key: SECRET_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_SENDER
+        sync: false
+      - key: MAIL_RECIPIENT
+        sync: false
+      - key: TRUST_PROXY
+        value: "true"
