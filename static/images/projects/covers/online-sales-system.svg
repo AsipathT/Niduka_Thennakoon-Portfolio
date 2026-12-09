@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="title desc">
+  <title id="title">Online Sales System</title>
+  <desc id="desc">Designed university project cover with HTML, CSS, and JavaScript badges.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#10243a"/><stop offset="1" stop-color="#126e83"/></linearGradient></defs>
+  <rect width="800" height="450" fill="url(#bg)"/><circle cx="690" cy="80" r="130" fill="#35d0ba" opacity=".14"/>
+  <g fill="none" stroke="#7ee7d2" stroke-width="2" opacity=".6"><path d="M555 140h130v180H555z"/><path d="M580 180h80M580 210h80M580 240h52"/><circle cx="630" cy="290" r="15"/></g>
+  <text x="64" y="185" fill="#7ee7d2" font-family="Arial,sans-serif" font-size="18" letter-spacing="4">UNIVERSITY PROJECT</text>
+  <text x="64" y="245" fill="#fff" font-family="Arial,sans-serif" font-size="42" font-weight="700">Online Sales</text><text x="64" y="296" fill="#fff" font-family="Arial,sans-serif" font-size="42" font-weight="700">System</text>
+  <g font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle"><rect x="64" y="342" width="72" height="34" rx="17" fill="#fff" opacity=".15"/><text x="100" y="364" fill="#fff">HTML</text><rect x="146" y="342" width="66" height="34" rx="17" fill="#fff" opacity=".15"/><text x="179" y="364" fill="#fff">CSS</text><rect x="222" y="342" width="76" height="34" rx="17" fill="#fff" opacity=".15"/><text x="260" y="364" fill="#fff">JS</text></g>
+</svg>

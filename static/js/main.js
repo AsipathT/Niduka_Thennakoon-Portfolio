@@ -234,26 +234,78 @@
     });
   });
 
-  /* ── Project filter ───────────────────────────────────────────────────── */
-  const filterBtns = $$('.filter-btn');
-  const cards      = $$('.project-card');
+  /* ── Project filters ──────────────────────────────────────────────────── */
+  const categoryBtns = $$('.category-filter');
+  const techBtns     = $$('.tech-filter');
+  const projectCards = $$('.project-card');
+  let activeCategory = 'all';
+  let activeTech = 'all';
 
-  filterBtns.forEach(btn => {
+  function updateProjectCards() {
+    projectCards.forEach(card => {
+      const tech = JSON.parse(card.dataset.tech || '[]');
+      const show = (activeCategory === 'all' || card.dataset.category === activeCategory)
+        && (activeTech === 'all' || tech.includes(activeTech));
+      card.setAttribute('aria-hidden', String(!show));
+      card.style.pointerEvents = show ? '' : 'none';
+    });
+  }
+
+  function activateFilter(buttons, selected) {
+    buttons.forEach(button => {
+      const active = button === selected;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  categoryBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      filterBtns.forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-pressed', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-pressed', 'true');
+      activeCategory = btn.dataset.categoryFilter;
+      activateFilter(categoryBtns, btn);
+      updateProjectCards();
+    });
+  });
 
-      const filter = btn.dataset.filter;
-      cards.forEach(card => {
-        const show = filter === 'all' || card.dataset.domain === filter;
-        card.setAttribute('aria-hidden', String(!show));
-        card.style.opacity       = show ? '1' : '0';
-        card.style.pointerEvents = show ? '' : 'none';
-      });
+  techBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTech = btn.dataset.techFilter;
+      activateFilter(techBtns, btn);
+      updateProjectCards();
+    });
+  });
+
+  /* ── Skills tabs ──────────────────────────────────────────────────────── */
+  const skillTabs = $$('.skill-tab');
+  const skillGroups = $$('.skill-category[data-skill-group]');
+  const skillsPanel = $('#skills-panel');
+
+  function activateSkillTab(tab, moveFocus) {
+    const selected = tab.dataset.skillTab;
+    skillTabs.forEach(button => {
+      const active = button === tab;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    skillGroups.forEach(group => {
+      group.hidden = group.dataset.skillGroup !== selected;
+    });
+    skillsPanel?.setAttribute('aria-labelledby', tab.id);
+    if (moveFocus) tab.focus();
+  }
+
+  skillTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateSkillTab(tab, false));
+    tab.addEventListener('keydown', event => {
+      let nextIndex = index;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % skillTabs.length;
+      else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + skillTabs.length) % skillTabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = skillTabs.length - 1;
+      else return;
+      event.preventDefault();
+      activateSkillTab(skillTabs[nextIndex], true);
     });
   });
 

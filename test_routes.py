@@ -36,12 +36,18 @@ check("SITE_CONFIG has 'meta' key",         "meta" in SITE_CONFIG)
 check("SITE_CONFIG has 'contact' key",      "contact" in SITE_CONFIG)
 check("SITE_CONFIG contact has no phone",   "phone" not in SITE_CONFIG.get("contact", {}))
 check("PROJECTS_RAW loaded as list",        isinstance(PROJECTS_RAW, list))
-check("PROJECTS_RAW has 4 projects",        len(PROJECTS_RAW) == 4)
-check("PROJECTS_BY_SLUG has all slugs",     len(PROJECTS_BY_SLUG) == 4)
+check("PROJECTS_RAW has 13 projects",       len(PROJECTS_RAW) == 13)
+check("PROJECTS_BY_SLUG has all slugs",     len(PROJECTS_BY_SLUG) == 13)
 check("All projects have required keys",    all(
-    all(k in p for k in ["id","slug","title","domain","show_client_name","what_i_did"])
+    all(k in p for k in ["id","slug","title","domain","category","tech","odoo_version","image","show_client_name","what_i_did"])
     for p in PROJECTS_RAW
 ))
+check("Projects are divided into four client and nine university projects",
+      sum(p["category"] == "client" for p in PROJECTS_RAW) == 4
+      and sum(p["category"] == "university" for p in PROJECTS_RAW) == 9)
+check("Every project has a non-empty tech array and image path",
+      all(isinstance(p["tech"], list) and p["tech"] and p["image"]
+          and os.path.exists(p["image"].lstrip("/")) for p in PROJECTS_RAW))
 
 # ── Privacy helper ────────────────────────────────────────────
 print("\n[2] Privacy helper (apply_privacy)")
@@ -70,7 +76,7 @@ check("Featured projects come first",
       all(p.get("featured", False) for p in all_pub[:3]))
 check("Domain filter 'hr' returns 1 result", len(public_projects("hr")) == 1)
 check("Domain filter 'education' returns 1", len(public_projects("education")) == 1)
-check("Domain filter 'all' returns all 4",   len(public_projects("all")) == 4)
+check("Domain filter 'all' returns all 13",  len(public_projects("all")) == 13)
 
 # ── Validation ────────────────────────────────────────────────
 print("\n[4] Contact form validation")

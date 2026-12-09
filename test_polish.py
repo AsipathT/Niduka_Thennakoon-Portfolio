@@ -36,15 +36,22 @@ try:
     check("Hero ERP SVG pipeline has all 6 steps", all(
         step in html for step in ["Lead", "Quotation", "Sales Order", "Delivery", "Invoice", "Payment"]
     ) and 'class="erp-flow-svg"' in html)
-    check("Stats strip has exact data-target values (1.4+, 3, 3)",
-          'data-target="1.4+"' in html and html.count('data-target="3"') == 2)
+    check("Stats strip has exact data-target values (1.5+, 4, 3)",
+          'data-target="1.5+"' in html and 'data-target="4"' in html and 'data-target="3"' in html)
     check("Odoo Module Map has all 7 tiles with aria-expanded",
           html.count('class="module-tile ') == 7
           and 'aria-expanded="true"' in html
           and 'aria-controls="module-detail-panel"' in html)
     check("Generic Odoo _inherit code card marked as example",
           "_inherit" in html and "not client code" in html)
-    check("Tech marquee present in Skills", 'class="tech-marquee' in html)
+    check("Skills tabs expose their three categories accessibly",
+          all(f'id="skills-tab-{tab}"' in html for tab in ["odoo", "fullstack", "tools"])
+          and 'role="tablist"' in html and 'aria-selected="true"' in html)
+    check("Project filters include the two groups and technologies",
+          all(f'data-category-filter="{category}"' in html for category in ["all", "client", "university"])
+          and 'data-tech-filter="React"' in html)
+    check("Home page contains no screenshot placeholder copy",
+          "replace with screenshot" not in html.lower())
 
     # JSON-LD check
     m = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
@@ -56,9 +63,9 @@ try:
 
     print("\n[2] Project detail pages & inline SVG workflow diagrams")
     expected_modules = {
-        "aitken-spence-hr": ["HR", "Payroll", "Employees", "Contracts"],
-        "saegis-university-erp": ["CRM (Leads)", "Library Management", "Roster Management", "Student Management"],
-        "unicol-manufacturing-erp": ["Manufacturing", "Inventory", "Purchase", "Accounting (Invoicing)", "CRM (Leads)"],
+        "aitken-spence-hr": ["HR"],
+        "saegis-university-erp": ["CRM", "Student Management"],
+        "unicol-manufacturing-erp": ["Manufacturing", "Production", "Purchasing", "CRM", "HR"],
     }
     for p in portfolio_app.PROJECTS_RAW:
         slug = p["slug"]
@@ -67,10 +74,52 @@ try:
             phtml = rp.data.decode("utf-8")
         check(f"/project/{slug} returns 200", rp.status_code == 200)
         check(f"/project/{slug} contains NO 'TODO' text", "TODO" not in phtml)
+        if p["category"] == "client":
+            check(f"/project/{slug} shows Odoo version badge",
+                  'class="odoo-version-badge detail-version-badge"' in phtml)
         if slug in expected_modules:
             check(f"/project/{slug} has inline SVG flow diagram",
                   'class="case-flow-svg"' in phtml
-                  and all(mod[:12] in phtml for mod in expected_modules[slug]))
+                  and all(mod in phtml for mod in expected_modules[slug]))
+        if p["category"] == "university":
+            check(f"/project/{slug} uses the university project layout",
+                  "My Contribution" not in phtml and "Module Workflow" not in phtml)
+
+    check("Project records have category, tech, version, and image fields",
+          all(
+              p.get("category") in {"client", "university"}
+              and isinstance(p.get("tech"), list)
+              and "odoo_version" in p
+              and p.get("image")
+              and Path(p["image"].lstrip("/")).exists()
+              for p in portfolio_app.PROJECTS_RAW
+          ))
+    unknown_cover_text = {
+        "static/images/projects/covers/bank-management-system.svg": "Bank Management System",
+        "static/images/projects/covers/figma-ui-ux-project.svg": "Figma UI/UX Project",
+    }
+    check("Unconfirmed cover artwork does not bake in project-name TODOs",
+          all(label not in Path(path).read_text(encoding="utf-8")
+              and "TODO" not in Path(path).read_text(encoding="utf-8")
+              for path, label in unknown_cover_text.items()))
+    check("Certification records include credential_url",
+          all("credential_url" in cert for cert in portfolio_app.SITE_CONFIG["certifications"]))
+    saeigis = next(p for p in portfolio_app.PROJECTS_RAW if p["slug"] == "saegis-university-erp")
+    check("Saegis case includes a migration visual from Odoo 14 to 18",
+          'class="migration-visual' in portfolio_app.app.test_client().get(
+              "/project/saegis-university-erp"
+          ).data.decode("utf-8")
+          and saeigis.get("migration") == {"from": "14", "to": "18"})
+
+    original_credential_url = portfolio_app.SITE_CONFIG["certifications"][0]["credential_url"]
+    portfolio_app.SITE_CONFIG["certifications"][0]["credential_url"] = "https://example.test/credential"
+    try:
+        with portfolio_app.app.test_client() as c:
+            credential_html = c.get("/").data.decode("utf-8")
+    finally:
+        portfolio_app.SITE_CONFIG["certifications"][0]["credential_url"] = original_credential_url
+    check("A configured credential URL renders a Verify link",
+          "Verify" in credential_html and "https://example.test/credential" in credential_html)
 
     with portfolio_app.app.test_client() as c:
         check("Unknown project slug returns 404", c.get("/project/does-not-exist").status_code == 404)

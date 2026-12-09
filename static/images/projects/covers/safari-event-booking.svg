@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="title desc">
+  <title id="title">Safari Event Booking Management System</title><desc id="desc">Designed university project cover with React, Node.js, Express.js, MongoDB, and CSS badges.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#3b2e16"/><stop offset="1" stop-color="#a56d29"/></linearGradient></defs>
+  <rect width="800" height="450" fill="url(#bg)"/><circle cx="680" cy="110" r="130" fill="#ffd47d" opacity=".13"/>
+  <g fill="none" stroke="#ffe0a2" stroke-width="3" opacity=".7"><path d="M580 280 625 175l45 105M598 235h54M612 208h26"/><circle cx="685" cy="245" r="25"/><path d="m685 220 9 25-9 25-9-25z"/></g>
+  <text x="64" y="150" fill="#ffe0a2" font-family="Arial,sans-serif" font-size="18" letter-spacing="4">UNIVERSITY PROJECT</text>
+  <text x="64" y="215" fill="#fff" font-family="Arial,sans-serif" font-size="40" font-weight="700">Safari Event Booking</text><text x="64" y="265" fill="#fff" font-family="Arial,sans-serif" font-size="38" font-weight="700">Management System</text>
+  <g font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle"><rect x="64" y="320" width="70" height="34" rx="17" fill="#fff" opacity=".15"/><text x="99" y="342" fill="#fff">REACT</text><rect x="142" y="320" width="68" height="34" rx="17" fill="#fff" opacity=".15"/><text x="176" y="342" fill="#fff">NODE</text><rect x="218" y="320" width="88" height="34" rx="17" fill="#fff" opacity=".15"/><text x="262" y="342" fill="#fff">EXPRESS</text><rect x="314" y="320" width="90" height="34" rx="17" fill="#fff" opacity=".15"/><text x="359" y="342" fill="#fff">MONGODB</text><rect x="412" y="320" width="56" height="34" rx="17" fill="#fff" opacity=".15"/><text x="440" y="342" fill="#fff">CSS</text></g>
+</svg>

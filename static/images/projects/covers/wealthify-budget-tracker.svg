@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="title desc">
+  <title id="title">Wealthify Smart Budget Tracker</title><desc id="desc">Designed university project cover with Kotlin and Android Studio badges.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#15372f"/><stop offset="1" stop-color="#4c8f62"/></linearGradient></defs>
+  <rect width="800" height="450" fill="url(#bg)"/><circle cx="680" cy="215" r="160" fill="#d4f5ac" opacity=".12"/>
+  <g fill="none" stroke="#d4f5ac" stroke-width="3" opacity=".7"><rect x="600" y="95" width="100" height="190" rx="18"/><path d="M625 130h50M625 160h30M625 200l20 20 34-42"/><circle cx="650" cy="260" r="5" fill="#d4f5ac"/></g>
+  <text x="64" y="175" fill="#d4f5ac" font-family="Arial,sans-serif" font-size="18" letter-spacing="4">UNIVERSITY PROJECT · 2025</text>
+  <text x="64" y="245" fill="#fff" font-family="Arial,sans-serif" font-size="44" font-weight="700">Wealthify</text><text x="64" y="296" fill="#fff" font-family="Arial,sans-serif" font-size="38" font-weight="700">Smart Budget Tracker</text>
+  <g font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle"><rect x="64" y="342" width="82" height="34" rx="17" fill="#fff" opacity=".15"/><text x="105" y="364" fill="#fff">KOTLIN</text><rect x="156" y="342" width="150" height="34" rx="17" fill="#fff" opacity=".15"/><text x="231" y="364" fill="#fff">ANDROID STUDIO</text></g>
+</svg>
