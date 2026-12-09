@@ -6,7 +6,17 @@
   'Backend & Dev': 'code',
   'Cloud & Networking': 'cloud',
   'Delivery & Collaboration': 'users',
-  'Tools': 'wrench'
+  'Tools': 'wrench',
+  'Full-stack and Mobile': 'code'
+} %}
+{% set skill_tab_map = {
+  'Odoo / ERP': 'odoo',
+  'Odoo Modules': 'odoo',
+  'Backend & Dev': 'odoo',
+  'Full-stack and Mobile': 'fullstack',
+  'Cloud & Networking': 'tools',
+  'Delivery & Collaboration': 'tools',
+  'Tools': 'tools'
 } %}
 <section id="skills" class="skills section" aria-label="Skills">
   <div class="container">
@@ -15,7 +25,7 @@
     {# Tech-tag marquee #}
     <div class="tech-marquee reveal" aria-label="Core technologies">
       <div class="marquee-track">
-        {% set marquee_tags = ['Odoo Community & Enterprise', 'Python', 'Odoo ORM', 'XML Views & QWeb', 'PostgreSQL', 'Sales & CRM', 'Inventory & Purchase', 'HR & Payroll', 'Manufacturing (BOM)', 'FRS & UAT', 'Git & GitHub'] %}
+        {% set marquee_tags = ['Odoo Community & Enterprise', 'Python', 'Odoo ORM', 'XML Views & QWeb', 'PostgreSQL', 'Sales & CRM', 'Inventory & Purchase', 'HR & Payroll', 'Manufacturing', 'React', 'TypeScript', 'Node.js', 'Spring Boot', 'Kotlin'] %}
         {% for _ in range(2) %}
           <ul class="marquee-list" role="list" {% if loop.index == 2 %}aria-hidden="true"{% endif %}>
             {% for tag in marquee_tags %}
@@ -26,10 +36,17 @@
       </div>
     </div>
 
-    <div class="skills-grid">
+    <div class="skill-tabs" role="tablist" aria-label="Skill categories">
+      <button type="button" class="skill-tab active" id="skills-tab-odoo" role="tab" aria-selected="true" aria-controls="skills-panel" tabindex="0" data-skill-tab="odoo">Odoo/ERP</button>
+      <button type="button" class="skill-tab" id="skills-tab-fullstack" role="tab" aria-selected="false" aria-controls="skills-panel" tabindex="-1" data-skill-tab="fullstack">Full-stack</button>
+      <button type="button" class="skill-tab" id="skills-tab-tools" role="tab" aria-selected="false" aria-controls="skills-panel" tabindex="-1" data-skill-tab="tools">Cloud and Tools</button>
+    </div>
+
+    <div class="skills-grid" id="skills-panel" role="tabpanel" aria-labelledby="skills-tab-odoo" tabindex="0">
       {% for group in site.skills %}
         {% if config.DEBUG or not is_todo(group.category) %}
-        <div class="skill-category glass-card reveal">
+        {% set skill_tab = skill_tab_map.get(group.category, 'odoo') %}
+        <div class="skill-category glass-card reveal" data-skill-group="{{ skill_tab }}" {% if skill_tab != 'odoo' %}hidden{% endif %}>
           <h3 class="skill-category-title">
             {{ svg_icon(skill_icon_map.get(group.category, 'code'), 18) }}
             <span>{{ group.category | todo }}</span>

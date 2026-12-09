@@ -2,6 +2,13 @@
 <section id="hero" class="hero section" aria-label="Introduction">
   <div class="container hero-layout">
     <div class="hero-content reveal">
+      <img
+        src="{{ url_for('static', filename=site.person.profile_photo) }}"
+        alt=""
+        width="88"
+        height="88"
+        class="hero-avatar"
+      />
       <p class="hero-greeting">{{ site.hero.greeting }}</p>
       <h1 class="hero-name">{{ site.person.name }}</h1>
       <p class="hero-role">{{ site.person.tagline }}</p>

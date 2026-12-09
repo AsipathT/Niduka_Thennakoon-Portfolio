@@ -3,9 +3,9 @@
 
   "meta": {
     "title": "Niduka Thennakoon | Odoo ERP Specialist & Python Developer",
-    "description": "Niduka Thennakoon – Odoo ERP Specialist and Python Developer at Core 48 (Pvt) Ltd. 1.4+ years delivering end-to-end ERP implementations across HR/Payroll, Sales/CRM, and Manufacturing domains.",
+    "description": "Niduka Thennakoon – Odoo ERP Specialist and Software Engineer at Core 48 (Pvt) Ltd. 1.5+ years of professional experience.",
     "og_title": "Niduka Thennakoon | Odoo ERP Specialist & Python Developer",
-    "og_description": "Odoo ERP Specialist & Python Developer based in Sri Lanka. Delivered 3 client ERP implementations across garment manufacturing, higher education, and industrial sectors.",
+    "og_description": "Odoo ERP Specialist and Software Engineer based in Sri Lanka, with experience across four client ERP implementations.",
     "og_image": "/static/images/og-preview.png",
     "twitter_card": "summary_large_image",
     "canonical_url": "TODO: https://your-domain.com",
@@ -36,35 +36,34 @@
       "ERP Implementation Specialist",
       "Python Backend Engineer"
     ],
-    "pitch": "Odoo ERP Specialist and Python Developer at Core 48 (Pvt) Ltd, Sri Lanka. I deliver end-to-end ERP implementations that turn complex business processes into streamlined, scalable systems."
+    "pitch": "I work on Odoo ERP projects at Core 48 (Pvt) Ltd, including implementations across garment HR, higher education, manufacturing, and purchasing."
   },
 
   "stats": [
-    { "value": "1.4+", "label": "Years Experience",          "icon": "🗓️" },
-    { "value": "3",    "label": "Client Implementations",    "icon": "🏢" },
-    { "value": "3",    "label": "Functional Domains",        "icon": "⚙️" }
+    { "value": "1.5+", "label": "Years Experience" },
+    { "value": "4",    "label": "Client Implementations" },
+    { "value": "3",    "label": "Functional Domains" }
   ],
 
   "about": {
     "story": [
-      "I joined Core 48 (Pvt) Ltd as a Software Engineer Intern in May 2025 and was promoted to Associate Software Engineer within six months — a reflection of the responsibility I took on from day one.",
-      "Since then, I've led and contributed to three real-world Odoo ERP implementations across the garment manufacturing, higher education, and industrial sectors. My work spans the full delivery lifecycle: requirement gathering, module configuration, Python and XML customisation, UAT, end-user training, and post-implementation support.",
-      "Alongside my professional work, I am studying for my BSc (Hons) in Information Technology at SLIIT, keeping my foundations strong while applying them in production environments every day."
+      "I joined Core 48 (Pvt) Ltd as a Software Engineer Intern in May 2025 and have worked as an Associate Software Engineer since November 2025.",
+      "My client project experience includes Odoo ERP implementations for garment HR, higher education, manufacturing, and purchasing workflows.",
+      "I am studying for a BSc (Hons) in Information Technology at SLIIT, which I started in 2023 and expect to complete in May 2027."
     ],
     "quick_facts": [
-      { "label": "📍 Location",   "value": "Bandaragama, Sri Lanka" },
-      { "label": "💼 Role",       "value": "Associate Software Engineer – Core 48 (Pvt) Ltd" },
-      { "label": "🎓 Degree",     "value": "BSc (Hons) IT – SLIIT (in progress)" },
-      { "label": "⚙️ Speciality", "value": "Odoo ERP · Python · PostgreSQL" },
-      { "label": "🌐 Languages",  "value": "English (Professional), Sinhala (Native)" },
-      { "label": "🔎 Status",     "value": "Open to ERP consulting & Python opportunities" }
+      { "label": "Location",   "value": "Bandaragama, Sri Lanka" },
+      { "label": "Role",       "value": "Associate Software Engineer – Core 48 (Pvt) Ltd" },
+      { "label": "Degree",     "value": "BSc (Hons) IT – SLIIT, expected May 2027" },
+      { "label": "Speciality", "value": "Odoo ERP · Python · PostgreSQL" },
+      { "label": "Languages",  "value": "English (Professional), Sinhala (Native)" },
+      { "label": "Status",     "value": "TODO: Add availability status if desired" }
     ]
   },
 
   "skills": [
     {
       "category": "Odoo / ERP",
-      "icon": "⚙️",
       "items": [
         "Odoo Community & Enterprise",
         "Module configuration",
@@ -78,7 +77,6 @@
     },
     {
       "category": "Odoo Modules",
-      "icon": "🧩",
       "items": [
         "Sales & CRM",
         "Inventory & Purchase",
@@ -90,7 +88,6 @@
     },
     {
       "category": "Backend & Dev",
-      "icon": "🐍",
       "items": [
         "Python",
         "Odoo ORM",
@@ -101,7 +98,6 @@
     },
     {
       "category": "Cloud & Networking",
-      "icon": "☁️",
       "items": [
         "AWS SimuLearn – Highly Available Web Applications",
         "Computer networking",
@@ -110,7 +106,6 @@
     },
     {
       "category": "Delivery & Collaboration",
-      "icon": "🤝",
       "items": [
         "End-user training & demos",
         "User manual authoring",
@@ -121,10 +116,27 @@
     },
     {
       "category": "Tools",
-      "icon": "🛠️",
       "items": [
         "Git & GitHub",
         "Bug tracking"
+      ]
+    },
+    {
+      "category": "Full-stack and Mobile",
+      "items": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Spring Boot",
+        "Java",
+        "Kotlin",
+        "MySQL",
+        "Tailwind CSS",
+        "Figma",
+        "REST APIs",
+        "JWT"
       ]
     }
   ],
@@ -137,14 +149,7 @@
       "org_location": "Horana, Sri Lanka",
       "date_start": "Nov 2025",
       "date_end": "Present",
-      "bullets": [
-        "Lead Odoo ERP implementations across multiple client domains (HR/Payroll, Sales/CRM, Manufacturing).",
-        "Conduct requirement-gathering workshops and produce Functional Requirements Specifications.",
-        "Customise Odoo modules using Python and XML to meet client-specific business rules.",
-        "Manage version migrations and data migration/validation processes.",
-        "Deliver UAT sessions, end-user training, and post-implementation support.",
-        "Collaborate directly with clients throughout the full delivery lifecycle."
-      ]
+      "bullets": ["TODO: Add confirmed responsibilities."]
     },
     {
       "type": "work",
@@ -153,62 +158,83 @@
       "org_location": "Horana, Sri Lanka",
       "date_start": "May 2025",
       "date_end": "Nov 2025",
-      "bullets": [
-        "Contributed to Odoo ERP implementation projects under senior guidance.",
-        "Assisted with module configuration, requirement gathering, and UAT.",
-        "Gained hands-on experience with Odoo Community/Enterprise in production environments.",
-        "On-the-job training in Odoo implementation methodology at Core 48."
-      ]
+      "bullets": ["TODO: Add confirmed responsibilities."]
     },
     {
       "type": "education",
       "title": "BSc (Hons) in Information Technology",
       "org": "Sri Lanka Institute of Information Technology (SLIIT)",
       "org_location": "Sri Lanka",
-      "date_start": "TODO: add start year",
-      "date_end": "Present",
+      "date_start": "2023",
+      "date_end": "May 2027 (expected)",
+      "bullets": []
+    },
+    {
+      "type": "education",
+      "title": "English Diploma",
+      "org": "British English Academy",
+      "org_location": "TODO: add location if desired",
+      "date_start": "TODO: confirm attendance dates",
+      "date_end": "TODO: confirm attendance dates",
       "bullets": [
-        "Studying software engineering, database systems, networking, and IT management.",
-        "TODO: Add GPA or relevant modules/achievements if desired."
+        "Two-month diploma covering reading, writing, listening, speaking, and interview preparation."
       ]
     }
   ],
 
   "certifications": [
     {
-      "title": "AWS SimuLearn: Highly Available Web Applications",
-      "issuer": "Amazon Web Services (SimuLearn)",
+      "title": "AWS Cloud Foundations training",
+      "issuer": "TODO: add issuing institution",
+      "year": "TODO: add year",
+      "credential_url": "TODO: add badge URL"
+    },
+    {
+      "title": "AI/ML Engineer Stage 1",
+      "issuer": "TODO: add issuing institution",
       "year": "TODO: add year",
       "credential_url": ""
     },
     {
-      "title": "Programming Foundations: Databases",
-      "issuer": "TODO: add issuing platform/institution",
+      "title": "AI/ML Engineer Stage 2",
+      "issuer": "TODO: add issuing institution",
       "year": "TODO: add year",
       "credential_url": ""
     },
     {
-      "title": "Python for Beginners",
-      "issuer": "TODO: add issuing platform/institution",
+      "title": "Google Analytics",
+      "issuer": "Google",
+      "year": "TODO: add year",
+      "credential_url": ""
+    },
+    {
+      "title": "Introduction to JavaScript",
+      "issuer": "TODO: add issuing institution",
+      "year": "TODO: add year",
+      "credential_url": ""
+    },
+    {
+      "title": "Java",
+      "issuer": "TODO: add issuing institution",
       "year": "TODO: add year",
       "credential_url": ""
     },
     {
       "title": "Introduction to C",
-      "issuer": "TODO: add issuing platform/institution",
+      "issuer": "TODO: add issuing institution",
       "year": "TODO: add year",
       "credential_url": ""
     },
     {
-      "title": "The Fundamentals of Digital Marketing",
-      "issuer": "TODO: add issuing platform/institution (Google?)",
+      "title": "Social media marketing",
+      "issuer": "TODO: add issuing institution",
       "year": "TODO: add year",
       "credential_url": ""
     },
     {
-      "title": "Odoo Implementation Training (On-the-job)",
-      "issuer": "Core 48 (Pvt) Ltd",
-      "year": "2025",
+      "title": "Digital marketing",
+      "issuer": "TODO: add issuing institution",
+      "year": "TODO: add year",
       "credential_url": ""
     }
   ],

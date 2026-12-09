@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}{{ project.title }} | {{ site.person.name }}{% endblock %}
+{% block title %}{{ project.title | todo }} | {{ site.person.name }}{% endblock %}
 {% block meta_description %}{{ project.short_desc if not is_todo(project.short_desc) else site.meta.description }}{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_title %}{{ project.title }} | {{ site.person.name }}{% endblock %}
+{% block og_title %}{{ project.title | todo }} | {{ site.person.name }}{% endblock %}
 {% block og_description %}{{ project.short_desc if not is_todo(project.short_desc) else site.meta.og_description }}{% endblock %}
-{% block twitter_title %}{{ project.title }} | {{ site.person.name }}{% endblock %}
+{% block twitter_title %}{{ project.title | todo }} | {{ site.person.name }}{% endblock %}
 {% block twitter_description %}{{ project.short_desc if not is_todo(project.short_desc) else site.meta.og_description }}{% endblock %}
 
 {% block content %}
-<article class="project-detail section" aria-label="{{ project.title }} case study">
+<article class="project-detail section" aria-label="{{ project.title | todo }} case study">
   <div class="container detail-container">
 
     <nav class="detail-breadcrumb" aria-label="Breadcrumb">
@@ -25,6 +25,10 @@
 
       <h1 class="detail-title">{{ project.title | todo }}</h1>
 
+      {% if project.category == 'client' and project.odoo_version %}
+      <span class="odoo-version-badge detail-version-badge">Odoo {{ project.odoo_version }}</span>
+      {% endif %}
+
       {% if project.short_desc and (config.DEBUG or not is_todo(project.short_desc)) %}
       <p class="detail-lead">{{ project.short_desc | todo }}</p>
       {% endif %}
@@ -34,7 +38,7 @@
     <div class="detail-hero-img-wrap reveal">
       <img
         src="{{ project.image }}"
-        alt="{{ project.title }} – {{ project.sector }} architecture overview"
+        alt="{{ project.title | todo }} – {{ project.sector | todo }} project cover"
         width="800"
         height="450"
         class="detail-hero-img"
@@ -42,6 +46,51 @@
     </div>
     {% endif %}
 
+    {% if project.migration %}
+    <figure class="migration-visual reveal">
+      <figcaption class="sr-only">Odoo migration from version {{ project.migration.from }} to version {{ project.migration.to }}</figcaption>
+      <svg viewBox="0 0 520 112" role="img" aria-label="Odoo {{ project.migration.from }} migrated to Odoo {{ project.migration.to }}">
+        <rect x="16" y="24" width="160" height="64" rx="14" class="migration-node"/>
+        <text x="96" y="51" text-anchor="middle" class="migration-caption">FROM</text>
+        <text x="96" y="73" text-anchor="middle" class="migration-version">Odoo {{ project.migration.from }}</text>
+        <path d="M194 56h132m-14-14 14 14-14 14" class="migration-arrow"/>
+        <rect x="344" y="24" width="160" height="64" rx="14" class="migration-node migration-node-current"/>
+        <text x="424" y="51" text-anchor="middle" class="migration-caption">TO</text>
+        <text x="424" y="73" text-anchor="middle" class="migration-version">Odoo {{ project.migration.to }}</text>
+      </svg>
+    </figure>
+    {% endif %}
+
+    {% if project.category == 'university' %}
+      {% set vis_tech = namespace(items=[]) %}
+      {% for t in project.tech %}
+        {% if config.DEBUG or not is_todo(t) %}
+          {% set vis_tech.items = vis_tech.items + [t] %}
+        {% endif %}
+      {% endfor %}
+
+      {% if vis_tech.items %}
+      <section class="detail-section reveal" aria-label="Technologies used">
+        <h2 class="detail-section-title">Tech Stack</h2>
+        <ul class="detail-pill-list" role="list">
+          {% for tech in vis_tech.items %}<li class="tag">{{ tech | todo }}</li>{% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if project.my_role and (config.DEBUG or not is_todo(project.my_role)) %}
+      <section class="detail-section reveal" aria-label="My contribution">
+        <h2 class="detail-section-title">My Contribution</h2>
+        <p>{{ project.my_role | todo }}</p>
+      </section>
+      {% endif %}
+
+      {% if project.github and (config.DEBUG or not is_todo(project.github)) %}
+      <div class="detail-links reveal" role="group" aria-label="Project links">
+        <a href="{{ project.github }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">View on GitHub &nearr;</a>
+      </div>
+      {% endif %}
+    {% else %}
     {# Filter lists for production (hide TODO items) #}
     {% set vis_modules = namespace(items=[]) %}
     {% for m in project.modules %}
@@ -184,6 +233,7 @@
       </a>
       {% endif %}
     </div>
+    {% endif %}
     {% endif %}
 
   </div>
