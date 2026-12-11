@@ -1609,56 +1609,6 @@ h1, h2, h3, .stat-value {
   to   { transform: translateX(-50%); }
 }
 
-/* Generic Odoo Code Card */
-.code-card {
-  margin-top: var(--sp-2xl);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-.code-card-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-sm);
-  padding: .65rem var(--sp-lg);
-  background: rgba(255,255,255,.03);
-  border-bottom: 1px solid var(--border);
-}
-.code-dots {
-  display: flex;
-  gap: 6px;
-}
-.code-dots span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  opacity: .6;
-}
-.code-filename {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--text-primary);
-}
-.code-badge {
-  margin-left: auto;
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-}
-.code-pre {
-  padding: var(--sp-lg);
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  line-height: 1.65;
-  color: var(--text-primary);
-}
-.tok-kw  { color: var(--accent); font-weight: 500; }
-.tok-cls { color: #9be9a8; }
-.tok-str { color: #ffd580; }
-[data-theme="light"] .tok-cls { color: #116329; }
-[data-theme="light"] .tok-str { color: #9a6700; }
-
 /* Interactive Odoo Module Map */
 .section-subtitle {
   text-align: center;

@@ -43,8 +43,8 @@ try:
           html.count('class="module-tile ') == 7
           and 'aria-expanded="true"' in html
           and 'aria-controls="module-detail-panel"' in html)
-    check("Generic Odoo _inherit code card marked as example",
-          "_inherit" in html and "not client code" in html)
+    check("Generic Odoo code card is absent",
+          'class="code-card' not in html and "_inherit" not in html)
     check("Skills tabs expose their three categories accessibly",
           all(f'id="skills-tab-{tab}"' in html for tab in ["odoo", "fullstack", "tools"])
           and 'role="tablist"' in html and 'aria-selected="true"' in html)

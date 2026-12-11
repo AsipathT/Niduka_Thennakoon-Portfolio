@@ -69,6 +69,21 @@ try:
                 ov = page.evaluate(OVERFLOW_JS)
                 check(f"{route_name} at {w}px: no horizontal overflow",
                       not ov["docOverflow"] and len(ov["offenders"]) == 0)
+                if route_name == "home" and w in {360, 768, 1280}:
+                    layout = page.locator("#skills .skills-grid").evaluate(
+                        """grid => ({
+                          columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+                          visibleCards: grid.querySelectorAll('.skill-category:not([hidden])').length,
+                          codeCards: document.querySelectorAll('#skills .code-card').length,
+                          gridIsLast: grid === grid.parentElement.lastElementChild
+                        })"""
+                    )
+                    expected_columns = {360: 1, 768: 2, 1280: 3}[w]
+                    check(f"Skills at {w}px: {expected_columns} balanced columns, no code-card gap",
+                          layout["columns"] == expected_columns
+                          and layout["visibleCards"] == 3
+                          and layout["codeCards"] == 0
+                          and layout["gridIsLast"])
                 page.close()
 
         # Verify module tile keyboard Enter interaction & aria-expanded
