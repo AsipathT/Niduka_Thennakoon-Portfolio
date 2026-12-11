@@ -166,7 +166,10 @@ def apply_privacy(project: dict) -> dict:
     if not p.get("show_client_name", True):
         # Strip client name: use the sector label as the display title.
         p["title"]     = f"{p['sector']} – ERP Implementation"
-        p["short_desc"] = p["short_desc"]  # description stays; it has no client name
+        for client_name in ("Aitken Spence", "Aitken", "Spence", "Saegis", "Unicol", "K Plus", "K-Plus"):
+            p["short_desc"] = re.sub(
+                re.escape(client_name), "the client", p["short_desc"], flags=re.IGNORECASE
+            )
         # Also anonymise the what_i_did list if it contained a client name.
         # (For the current dataset all private projects are open-source, so this
         #  is a safety net for future additions.)
@@ -174,6 +177,15 @@ def apply_privacy(project: dict) -> dict:
     else:
         p["_client_hidden"] = False
     return p
+
+
+def is_static_project_visible(project: dict) -> bool:
+    """Return whether a project has confirmed content and a real cover for static export."""
+    return bool(
+        not is_todo(project.get("title", ""))
+        and not is_todo(project.get("short_desc", ""))
+        and Path(project.get("image", "")).name != "opensource-placeholder.webp"
+    )
 
 
 def public_projects(domain_filter: str | None = None) -> list[dict]:
@@ -223,6 +235,7 @@ def inject_site_config() -> dict:
         "site":         SITE_CONFIG,
         "current_year": datetime.date.today().year,
         "is_todo":      is_todo,
+        "is_static_project_visible": is_static_project_visible,
     }
 
 
@@ -425,7 +438,7 @@ def index():
 
 
 # ── Project detail ─────────────────────────────────────────────────────────────
-@app.route("/project/<slug>")
+@app.route("/project/<slug>", strict_slashes=False)
 def project_detail(slug: str):
     """
     Render a full case-study page for one project.
@@ -448,9 +461,12 @@ def sitemap_xml():
     if raw_can and not is_todo(raw_can):
         base = raw_can.rstrip("/")
         urls.append(f"{base}/")
-        for p in public_projects():
+        projects = public_projects()
+        if app.config.get("STATIC_BUILD"):
+            projects = [p for p in projects if is_static_project_visible(p)]
+        for p in projects:
             if not is_todo(p.get("short_desc", "")) and not is_todo(p.get("title", "")):
-                urls.append(f"{base}/project/{p['slug']}")
+                urls.append(f"{base}/project/{p['slug']}/")
 
     entries = "".join(f"  <url><loc>{escape(u)}</loc></url>\n" for u in urls)
     xml = (

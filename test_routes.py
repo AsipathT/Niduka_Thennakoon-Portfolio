@@ -104,9 +104,11 @@ check("Private: sector label used in title", "Test Sector" in priv_result["title
 check("Public:  title unchanged",            pub_result["title"] == "Real Client – HR")
 check("Public:  _client_hidden is False",    pub_result["_client_hidden"] is False)
 check("Original dict NOT mutated",           private_proj["title"] == "ACME Corp – HR")
-check("K Plus project title is shown publicly",
-      apply_privacy(PROJECTS_BY_SLUG["k-plus-manufacturing-erp"])["title"]
-      == "K Plus – Product Manufacturing ERP")
+check("Private client project title is anonymized",
+      apply_privacy(PROJECTS_BY_SLUG["product-manufacturing-erp"])["title"]
+      == "Manufacturing – ERP Implementation")
+check("All four client projects are configured for privacy",
+      all(not p["show_client_name"] for p in PROJECTS_RAW[:4]))
 
 # ── public_projects ordering ──────────────────────────────────
 print("\n[3] public_projects helper")
@@ -163,8 +165,8 @@ with app.test_client() as c:
     check("/ contains site config (name)",   "Niduka" in body)
 
     # GET /project/<valid slug>
-    r2 = c.get("/project/saegis-university-erp")
-    check("GET /project/saegis-university-erp returns 200", r2.status_code == 200)
+    r2 = c.get("/project/higher-education-erp/")
+    check("GET /project/higher-education-erp/ returns 200", r2.status_code == 200)
     body2 = r2.data.decode("utf-8")
     check("/project page contains sector",   "Higher Education" in body2)
     check("/project page lists modules",     "Student Management" in body2)

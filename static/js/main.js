@@ -351,7 +351,7 @@
       name:    form.querySelector('#name').value,
       email:   form.querySelector('#email').value,
       message: form.querySelector('#message').value,
-      _trap:   form.querySelector('#_trap')?.value || '',
+      botcheck: form.querySelector('#botcheck')?.value || '',
     };
 
     if (!validateForm(data)) return;
@@ -366,21 +366,22 @@
     statusBox.textContent = '';
 
     try {
-      const res  = await fetch('/contact', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify(data),
+      const formData = new FormData(form);
+      const res = await fetch(form.action || 'https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: formData,
       });
       const json = await res.json();
 
-      if (json.ok) {
+      if (json.success || json.ok) {
         statusBox.textContent = json.message || 'Message sent!';
         statusBox.className   = 'form-status success';
         form.reset();
       } else {
-        const msg = json.message || (json.errors || ['Something went wrong.']).join(' ');
+        const msg = json.message || 'Something went wrong. Please try again.';
         statusBox.textContent = msg;
-        statusBox.className   = json.saved ? 'form-status success' : 'form-status error';
+        statusBox.className   = 'form-status error';
       }
     } catch {
       statusBox.textContent = 'Network error. Please try again.';

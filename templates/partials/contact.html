@@ -7,18 +7,26 @@
       {{ site.contact.intro }}
     </p>
 
+    {% set form_key = (site.contact.form_access_key | default('', true) | trim) %}
+    {% set form_endpoint = (site.contact.form_endpoint | default('', true) | trim) %}
+    {% set form_available = form_key and form_endpoint and not is_todo(form_key) and not is_todo(form_endpoint) %}
+
     <div class="contact-grid">
 
+      {% if form_available %}
       <form
         id="contact-form"
         class="contact-form glass-card reveal"
+        action="{{ form_endpoint }}"
+        method="POST"
         novalidate
         aria-label="Contact form"
       >
+        <input type="hidden" name="access_key" value="{{ form_key }}" />
         {# Honeypot field – hidden from humans, bots fill it #}
         <div class="honeypot-wrap" aria-hidden="true">
-          <label for="_trap">Leave this field empty</label>
-          <input type="text" id="_trap" name="_trap" tabindex="-1" autocomplete="off" />
+          <label for="botcheck">Leave this field empty</label>
+          <input type="text" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" />
         </div>
 
         <div class="form-group">
@@ -73,6 +81,7 @@
           <span class="btn-spinner hidden" aria-hidden="true"></span>
         </button>
       </form>
+      {% endif %}
 
       <aside class="contact-socials reveal" aria-label="Direct contact and social links">
         <ul role="list">
@@ -82,6 +91,7 @@
               <span>{{ site.contact.email }}</span>
             </a>
           </li>
+          {% if form_available %}
           <li>
             <a href="{{ site.contact.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="social-link glass-card" aria-label="LinkedIn profile (opens in new tab)">
               <span class="social-icon" aria-hidden="true">{{ svg_icon('linkedin', 20) }}</span>
@@ -105,6 +115,7 @@
               <span>Download CV (PDF)</span>
             </a>
           </li>
+          {% endif %}
         </ul>
       </aside>
 

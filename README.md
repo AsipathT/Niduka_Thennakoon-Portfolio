@@ -43,3 +43,13 @@ python check_prod.py
 ```
 
 The self-check starts the Flask WSGI app with debug mode disabled, checks production routes and response content, and exits nonzero if a check fails.
+
+## Static build
+
+Generate and verify the static-host output with:
+
+```powershell
+python check_build.py
+```
+
+The verified output is written to `build/`, including project directory indexes, `404.html`, `robots.txt`, and `sitemap.xml`.
