@@ -63,26 +63,5 @@
       {% endfor %}
     </div>
 
-    {# Signature Feature 5: Generic Odoo model-extension example (not client code) #}
-    <div class="code-card glass-card reveal" aria-label="Example Odoo ORM model extension snippet">
-      <div class="code-card-header">
-        <div class="code-dots" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-        <span class="code-filename">models/res_partner.py</span>
-        <span class="code-badge">Example pattern &middot; Generic demo (not client code)</span>
-      </div>
-      <pre class="code-pre"><code><span class="tok-kw">from</span> odoo <span class="tok-kw">import</span> fields, models
-
-
-<span class="tok-kw">class</span> <span class="tok-cls">ResPartner</span>(models.Model):
-    _inherit = <span class="tok-str">"res.partner"</span>
-
-    x_implementation_notes = fields.Text(
-        string=<span class="tok-str">"Implementation Notes"</span>,
-        help=<span class="tok-str">"Generic example showing Odoo _inherit extension."</span>,
-    )</code></pre>
-    </div>
-
   </div>
 </section>
