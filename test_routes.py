@@ -8,13 +8,16 @@ Run with: venv\\Scripts\\python.exe test_routes.py
 import json
 import os
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 # Ensure the app can load – set a test secret key
 os.environ.setdefault("SECRET_KEY", "test-secret-key")
 os.environ.setdefault("FLASK_ENV", "development")
 
-from app import app, apply_privacy, public_projects, _is_rate_limited, _validate_contact, SITE_CONFIG, PROJECTS_RAW, PROJECTS_BY_SLUG
+import app as portfolio_app
+from app import app, apply_privacy, public_projects, _is_rate_limited, _validate_contact, _load_json, SITE_CONFIG, PROJECTS_RAW, PROJECTS_BY_SLUG
 
 PASS = "PASS"
 FAIL = "FAIL"
@@ -36,12 +39,52 @@ check("SITE_CONFIG has 'meta' key",         "meta" in SITE_CONFIG)
 check("SITE_CONFIG has 'contact' key",      "contact" in SITE_CONFIG)
 check("SITE_CONFIG contact has no phone",   "phone" not in SITE_CONFIG.get("contact", {}))
 check("PROJECTS_RAW loaded as list",        isinstance(PROJECTS_RAW, list))
-check("PROJECTS_RAW has 4 projects",        len(PROJECTS_RAW) == 4)
-check("PROJECTS_BY_SLUG has all slugs",     len(PROJECTS_BY_SLUG) == 4)
+check("PROJECTS_RAW has 13 projects",       len(PROJECTS_RAW) == 13)
+check("PROJECTS_BY_SLUG has all slugs",     len(PROJECTS_BY_SLUG) == 13)
 check("All projects have required keys",    all(
-    all(k in p for k in ["id","slug","title","domain","show_client_name","what_i_did"])
+    all(k in p for k in ["id","slug","title","domain","category","tech","odoo_version","image","show_client_name","what_i_did"])
     for p in PROJECTS_RAW
 ))
+check("Projects are divided into four client and nine university projects",
+      sum(p["category"] == "client" for p in PROJECTS_RAW) == 4
+      and sum(p["category"] == "university" for p in PROJECTS_RAW) == 9)
+check("Every project has a non-empty tech array and image path",
+      all(isinstance(p["tech"], list) and p["tech"] and p["image"]
+          and os.path.exists(p["image"].lstrip("/")) for p in PROJECTS_RAW))
+check("Exported app is a WSGI-callable Flask application",
+      callable(app) and hasattr(app, "wsgi_app"))
+missing_fallback = _load_json(
+    Path("missing_data_dir_for_test") / "site_config.json",
+    "missing_data_dir_for_test/site_config.json",
+    {},
+)
+check("Missing data file uses its safe fallback", missing_fallback == {})
+if "missing_data_dir_for_test/site_config.json" in portfolio_app._DATA_LOAD_ERRORS:
+    portfolio_app._DATA_LOAD_ERRORS.remove("missing_data_dir_for_test/site_config.json")
+
+original_data_ready = portfolio_app.DATA_READY
+portfolio_app.DATA_READY = False
+try:
+    with app.test_client() as c:
+        missing_data_response = c.get("/")
+    check("Missing portfolio data returns a graceful 503",
+          missing_data_response.status_code == 503
+          and b"temporarily unavailable" in missing_data_response.data)
+finally:
+    portfolio_app.DATA_READY = original_data_ready
+
+original_data_dir = portfolio_app.DATA_DIR
+with tempfile.TemporaryDirectory() as temp_dir:
+    blocked_data_dir = Path(temp_dir) / "not-a-directory"
+    blocked_data_dir.write_text("blocker", encoding="utf-8")
+    portfolio_app.DATA_DIR = blocked_data_dir
+    try:
+        fallback_saved = portfolio_app._save_failed_message(
+            "Test", "test@example.com", "A test message."
+        )
+    finally:
+        portfolio_app.DATA_DIR = original_data_dir
+check("Unavailable fallback storage fails safely", fallback_saved is False)
 
 # ── Privacy helper ────────────────────────────────────────────
 print("\n[2] Privacy helper (apply_privacy)")
@@ -61,6 +104,11 @@ check("Private: sector label used in title", "Test Sector" in priv_result["title
 check("Public:  title unchanged",            pub_result["title"] == "Real Client – HR")
 check("Public:  _client_hidden is False",    pub_result["_client_hidden"] is False)
 check("Original dict NOT mutated",           private_proj["title"] == "ACME Corp – HR")
+check("Private client project title is anonymized",
+      apply_privacy(PROJECTS_BY_SLUG["product-manufacturing-erp"])["title"]
+      == "Manufacturing – ERP Implementation")
+check("All four client projects are configured for privacy",
+      all(not p["show_client_name"] for p in PROJECTS_RAW[:4]))
 
 # ── public_projects ordering ──────────────────────────────────
 print("\n[3] public_projects helper")
@@ -70,7 +118,7 @@ check("Featured projects come first",
       all(p.get("featured", False) for p in all_pub[:3]))
 check("Domain filter 'hr' returns 1 result", len(public_projects("hr")) == 1)
 check("Domain filter 'education' returns 1", len(public_projects("education")) == 1)
-check("Domain filter 'all' returns all 4",   len(public_projects("all")) == 4)
+check("Domain filter 'all' returns all 13",  len(public_projects("all")) == 13)
 
 # ── Validation ────────────────────────────────────────────────
 print("\n[4] Contact form validation")
@@ -117,8 +165,8 @@ with app.test_client() as c:
     check("/ contains site config (name)",   "Niduka" in body)
 
     # GET /project/<valid slug>
-    r2 = c.get("/project/saegis-university-erp")
-    check("GET /project/saegis-university-erp returns 200", r2.status_code == 200)
+    r2 = c.get("/project/higher-education-erp/")
+    check("GET /project/higher-education-erp/ returns 200", r2.status_code == 200)
     body2 = r2.data.decode("utf-8")
     check("/project page contains sector",   "Higher Education" in body2)
     check("/project page lists modules",     "Student Management" in body2)

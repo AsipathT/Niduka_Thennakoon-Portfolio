@@ -10,9 +10,10 @@
   {% set raw_canonical = (site.meta.canonical_url or '') | trim %}
   {% set has_canonical = raw_canonical and not is_todo(raw_canonical) %}
   {% set canonical_base = raw_canonical.rstrip('/') if has_canonical else '' %}
+  {% set canonical_path = request.path.rstrip('/') ~ '/' if request.path.startswith('/project/') else request.path %}
 
   {% if has_canonical %}
-  <link rel="canonical" href="{{ canonical_base }}{{ request.path }}" />
+  <link rel="canonical" href="{{ canonical_base }}{{ canonical_path }}" />
   {% endif %}
 
   {# Open Graph & Twitter Card #}
@@ -21,7 +22,7 @@
   <meta property="og:description" content="{% block og_description %}{{ site.meta.og_description }}{% endblock %}" />
   <meta property="og:image" content="{{ canonical_base ~ site.meta.og_image if has_canonical else site.meta.og_image }}" />
   {% if has_canonical %}
-  <meta property="og:url" content="{{ canonical_base }}{{ request.path }}" />
+  <meta property="og:url" content="{{ canonical_base }}{{ canonical_path }}" />
   {% endif %}
   <meta name="twitter:card" content="{{ site.meta.twitter_card }}" />
   <meta name="twitter:title" content="{% block twitter_title %}{{ site.meta.og_title }}{% endblock %}" />

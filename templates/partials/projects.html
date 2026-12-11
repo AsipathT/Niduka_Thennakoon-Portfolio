@@ -1,53 +1,42 @@
-{# Projects section #}
-{% set domain_labels = {
-  'hr': 'HR',
-  'education': 'Education',
-  'manufacturing': 'Manufacturing',
-  'opensource': 'Open Source'
-} %}
-{% set domain_order = ['hr', 'education', 'manufacturing'] %}
-
-{# Determine visible projects & domains (hide TODO placeholder cards in production) #}
-{% set vis = namespace(projects=[], domains=[]) %}
+{# Hide projects with an unconfirmed title or summary in production. #}
+{% set vis = namespace(projects=[], tech=[]) %}
 {% for p in projects %}
-  {% if config.DEBUG or (not is_todo(p.short_desc) and not is_todo(p.title)) %}
+  {% if (config.DEBUG or (not is_todo(p.short_desc) and not is_todo(p.title)))
+        and (not config.get('STATIC_BUILD') or is_static_project_visible(p)) %}
     {% set vis.projects = vis.projects + [p] %}
-    {% if p.domain not in vis.domains %}
-      {% set vis.domains = vis.domains + [p.domain] %}
-    {% endif %}
-  {% endif %}
-{% endfor %}
-
-{% set ordered = namespace(domains=[]) %}
-{% for d in domain_order %}
-  {% if d in vis.domains %}
-    {% set ordered.domains = ordered.domains + [d] %}
-  {% endif %}
-{% endfor %}
-{% for d in vis.domains | sort %}
-  {% if d not in ordered.domains %}
-    {% set ordered.domains = ordered.domains + [d] %}
+    {% for tech in p.tech %}
+      {% if not is_todo(tech) and tech not in vis.tech %}
+        {% set vis.tech = vis.tech + [tech] %}
+      {% endif %}
+    {% endfor %}
   {% endif %}
 {% endfor %}
 
 <section id="projects" class="projects section" aria-label="Projects">
   <div class="container">
-    <h2 class="section-title reveal">Case <span class="accent">Studies</span></h2>
+    <h2 class="section-title reveal">Projects &amp; <span class="accent">Case Studies</span></h2>
 
-    <div class="project-filters reveal" role="group" aria-label="Filter projects by domain">
-      <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
-      {% for domain in ordered.domains %}
-      <button type="button" class="filter-btn" data-filter="{{ domain }}" aria-pressed="false">
-        {{ domain_labels.get(domain, domain | replace('-', ' ') | title) }}
-      </button>
-      {% endfor %}
+    <div class="project-filter-stack reveal">
+      <div class="project-filters" role="group" aria-label="Filter projects by type">
+        <button type="button" class="filter-btn category-filter active" data-category-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="filter-btn category-filter" data-category-filter="client" aria-pressed="false">Client ERP</button>
+        <button type="button" class="filter-btn category-filter" data-category-filter="university" aria-pressed="false">University</button>
+      </div>
+      <div class="tech-filters" role="group" aria-label="Filter projects by technology">
+        <span class="tech-filter-label">Technology</span>
+        <button type="button" class="filter-btn tech-filter active" data-tech-filter="all" aria-pressed="true">All technologies</button>
+        {% for tech in vis.tech | sort %}
+        <button type="button" class="filter-btn tech-filter" data-tech-filter="{{ tech }}" aria-pressed="false">{{ tech }}</button>
+        {% endfor %}
+      </div>
     </div>
 
     <div class="projects-grid" id="projects-grid">
       {% for project in vis.projects %}
       <article
         class="project-card glass-card reveal"
-        data-domain="{{ project.domain }}"
+        data-category="{{ project.category }}"
+        data-tech='{{ project.tech | tojson | forceescape }}'
         aria-label="{{ project.title }}"
       >
         <div class="project-img-wrapper">
@@ -67,6 +56,9 @@
           {% endif %}
 
           <h3 class="project-title">{{ project.title | todo }}</h3>
+          {% if project.category == 'client' and project.odoo_version %}
+          <span class="odoo-version-badge">Odoo {{ project.odoo_version }}</span>
+          {% endif %}
 
           {% if project.short_desc and (config.DEBUG or not is_todo(project.short_desc)) %}
           <p class="project-desc">{{ project.short_desc | todo }}</p>
@@ -74,7 +66,7 @@
 
           {% set visible_tech = namespace(items=[]) %}
           {% for t in project.tech %}
-            {% if config.DEBUG or not is_todo(t) %}
+            {% if not is_todo(t) %}
               {% set visible_tech.items = visible_tech.items + [t] %}
             {% endif %}
           {% endfor %}
@@ -89,7 +81,7 @@
 
           <div class="project-links">
             <a
-              href="{{ url_for('project_detail', slug=project.slug) }}"
+              href="{{ url_for('project_detail', slug=project.slug) }}/"
               class="btn btn-sm btn-primary"
               aria-label="View case study for {{ project.title }}"
             >

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="title desc">
+  <title id="title">University Project Cover</title><desc id="desc">A generic designed cover for a university project.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#243447"/><stop offset="1" stop-color="#54738d"/></linearGradient></defs>
+  <rect width="800" height="450" fill="url(#bg)"/><circle cx="680" cy="190" r="160" fill="#c6e7ff" opacity=".13"/>
+  <g fill="none" stroke="#c6e7ff" stroke-width="3" opacity=".7"><rect x="600" y="105" width="120" height="170" rx="12"/><path d="M624 145h72M624 176h72M624 207h48"/><circle cx="660" cy="310" r="18"/><path d="M660 298v24M648 310h24"/></g>
+  <text x="64" y="195" fill="#c6e7ff" font-family="Arial,sans-serif" font-size="18" letter-spacing="4">UNIVERSITY PROJECT</text><text x="64" y="270" fill="#fff" font-family="Arial,sans-serif" font-size="42" font-weight="700">University Project</text>
+</svg>

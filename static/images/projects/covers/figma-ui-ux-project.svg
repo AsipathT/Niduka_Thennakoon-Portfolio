@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="title desc">
+  <title id="title">UI/UX Design Project</title><desc id="desc">Designed cover for a university UI/UX project with a Figma design icon.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#402744"/><stop offset="1" stop-color="#a74a70"/></linearGradient></defs>
+  <rect width="800" height="450" fill="url(#bg)"/><circle cx="680" cy="190" r="160" fill="#ffc4d8" opacity=".13"/>
+  <g stroke="#ffd4e1" stroke-width="3" opacity=".8"><rect x="620" y="105" width="44" height="44" rx="22" fill="#eb6b57"/><rect x="664" y="105" width="44" height="44" rx="22" fill="#ff9a71"/><path d="M620 149h44v44h-22a22 22 0 0 1-22-22z" fill="#a259ff"/><circle cx="686" cy="171" r="22" fill="#1abcfe"/><rect x="620" y="193" width="44" height="44" rx="22" fill="#0acf83"/></g>
+  <text x="64" y="185" fill="#ffd4e1" font-family="Arial,sans-serif" font-size="18" letter-spacing="4">UNIVERSITY PROJECT</text><text x="64" y="250" fill="#fff" font-family="Arial,sans-serif" font-size="44" font-weight="700">UI/UX Design</text><text x="64" y="301" fill="#fff" font-family="Arial,sans-serif" font-size="38" font-weight="700">Project</text>
+  <rect x="64" y="342" width="82" height="34" rx="17" fill="#fff" opacity=".15"/><text x="105" y="364" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle">FIGMA</text>
+</svg>
