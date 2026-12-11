@@ -1,7 +1,8 @@
 {# Hide projects with an unconfirmed title or summary in production. #}
 {% set vis = namespace(projects=[], tech=[]) %}
 {% for p in projects %}
-  {% if config.DEBUG or (not is_todo(p.short_desc) and not is_todo(p.title)) %}
+  {% if (config.DEBUG or (not is_todo(p.short_desc) and not is_todo(p.title)))
+        and (not config.get('STATIC_BUILD') or is_static_project_visible(p)) %}
     {% set vis.projects = vis.projects + [p] %}
     {% for tech in p.tech %}
       {% if not is_todo(tech) and tech not in vis.tech %}
@@ -80,7 +81,7 @@
 
           <div class="project-links">
             <a
-              href="{{ url_for('project_detail', slug=project.slug) }}"
+              href="{{ url_for('project_detail', slug=project.slug) }}/"
               class="btn btn-sm btn-primary"
               aria-label="View case study for {{ project.title }}"
             >

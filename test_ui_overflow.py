@@ -62,7 +62,7 @@ try:
         except Exception:
             browser = p.chromium.launch(headless=True)
 
-        for route_name, path in [("home", "/"), ("project", "/project/saegis-university-erp")]:
+        for route_name, path in [("home", "/"), ("project", "/project/higher-education-erp/")]:
             for w, h in [(360, 800), (768, 1024), (1024, 768), (1280, 800)]:
                 page = browser.new_page(viewport={"width": w, "height": h})
                 page.goto(f"http://127.0.0.1:5056{path}", wait_until="networkidle")

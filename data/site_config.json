@@ -24,7 +24,7 @@
     "linkedin_label": "linkedin.com/in/niduka-thennakoon-323055240",
     "cv_path": "files/Niduka_Thennakoon_CV.pdf",
     "cv_filename": "Niduka_Thennakoon_CV.pdf",
-    "profile_photo": "images/niduka-avatar.jpg",
+    "profile_photo": "images/niduka-avatar.webp",
     "profile_photo_placeholder": "images/placeholder-avatar.jpg",
     "languages": ["English (Professional working)", "Sinhala (Native)"]
   },
@@ -242,6 +242,8 @@
   "contact": {
     "intro": "Have an ERP project in mind, want to discuss Odoo, or just want to connect? Send me a message and I'll reply as soon as possible.",
     "email": "nidukavikumasipath@gmail.com",
+    "form_endpoint": "https://api.web3forms.com/submit",
+    "form_access_key": "c394d0e7-c9cb-49d3-8131-13537ad01805",
     "github_url": "https://github.com/AsipathT",
     "linkedin_url": "https://linkedin.com/in/niduka-thennakoon-323055240",
     "_privacy_note": "Phone number is intentionally omitted from all public-facing pages."

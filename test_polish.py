@@ -6,6 +6,7 @@ import os
 import re
 import sys
 from pathlib import Path
+import struct
 
 os.environ.setdefault("SECRET_KEY", "test-secret")
 
@@ -63,9 +64,9 @@ try:
 
     print("\n[2] Project detail pages & inline SVG workflow diagrams")
     expected_modules = {
-        "aitken-spence-hr": ["HR"],
-        "saegis-university-erp": ["CRM", "Student Management"],
-        "unicol-manufacturing-erp": ["Manufacturing", "Production", "Purchasing", "CRM", "HR"],
+        "garment-hr-payroll": ["HR"],
+        "higher-education-erp": ["CRM", "Student Management"],
+        "industrial-manufacturing-erp": ["Manufacturing", "Production", "Purchasing", "CRM", "HR"],
     }
     for p in portfolio_app.PROJECTS_RAW:
         slug = p["slug"]
@@ -94,6 +95,14 @@ try:
               and Path(p["image"].lstrip("/")).exists()
               for p in portfolio_app.PROJECTS_RAW
           ))
+    check("All four client projects use neutral slugs and hidden client names",
+          [p["slug"] for p in portfolio_app.PROJECTS_RAW[:4]] == [
+              "garment-hr-payroll",
+              "higher-education-erp",
+              "industrial-manufacturing-erp",
+              "product-manufacturing-erp",
+          ]
+          and all(not p["show_client_name"] for p in portfolio_app.PROJECTS_RAW[:4]))
     unknown_cover_text = {
         "static/images/projects/covers/bank-management-system.svg": "Bank Management System",
         "static/images/projects/covers/figma-ui-ux-project.svg": "Figma UI/UX Project",
@@ -104,12 +113,12 @@ try:
               for path, label in unknown_cover_text.items()))
     check("Certification records include credential_url",
           all("credential_url" in cert for cert in portfolio_app.SITE_CONFIG["certifications"]))
-    saeigis = next(p for p in portfolio_app.PROJECTS_RAW if p["slug"] == "saegis-university-erp")
-    check("Saegis case includes a migration visual from Odoo 14 to 18",
+    higher_education = next(p for p in portfolio_app.PROJECTS_RAW if p["slug"] == "higher-education-erp")
+    check("Higher-education case includes a migration visual from Odoo 14 to 18",
           'class="migration-visual' in portfolio_app.app.test_client().get(
-              "/project/saegis-university-erp"
+              "/project/higher-education-erp/"
           ).data.decode("utf-8")
-          and saeigis.get("migration") == {"from": "14", "to": "18"})
+          and higher_education.get("migration") == {"from": "14", "to": "18"})
 
     original_credential_url = portfolio_app.SITE_CONFIG["certifications"][0]["credential_url"]
     portfolio_app.SITE_CONFIG["certifications"][0]["credential_url"] = "https://example.test/credential"
@@ -134,21 +143,51 @@ try:
     check("style.css has prefers-reduced-motion overrides",
           "prefers-reduced-motion: reduce" in style_css and ".flow-pulse" in style_css)
 
-    print("\n[4] Page weight check")
-    html_kb = len(r.data) / 1024
-    css_kb  = Path("static/css/style.css").stat().st_size / 1024
-    js_kb   = Path("static/js/main.js").stat().st_size / 1024
-    img_kb  = sum(
-        Path(p).stat().st_size for p in [
-            "static/images/niduka-avatar.jpg",
-            "static/images/projects/hr-module.png",
-            "static/images/projects/education-erp.png",
-            "static/images/projects/manufacturing-erp.png",
-        ] if Path(p).exists()
-    ) / 1024
-    total_kb = html_kb + css_kb + js_kb + img_kb
-    print(f"  INFO  HTML: {html_kb:.1f} KB | CSS: {css_kb:.1f} KB | JS: {js_kb:.1f} KB | Images: {img_kb:.1f} KB | Total: {total_kb:.1f} KB")
-    check("Total homepage payload under 500 KB", total_kb < 500)
+    print("\n[4] Static homepage payload and optimized images")
+    build_dir = Path("build")
+    build_index = build_dir / "index.html"
+    check("Static homepage build exists", build_index.is_file())
+    if build_index.is_file():
+        build_html = build_index.read_text(encoding="utf-8")
+        html_kb = build_index.stat().st_size / 1024
+        resource_paths = set(re.findall(
+            r"""(?:src|href)=["'](/static/[^"'?#]+)""", build_html, re.IGNORECASE
+        ))
+        css_kb = 0.0
+        js_kb = 0.0
+        img_kb = 0.0
+        for resource in resource_paths:
+            asset = build_dir / resource.lstrip("/")
+            if not asset.is_file():
+                continue
+            size_kb = asset.stat().st_size / 1024
+            if resource.endswith(".css"):
+                css_kb += size_kb
+            elif resource.endswith(".js"):
+                js_kb += size_kb
+            elif resource.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".svg")):
+                img_kb += size_kb
+        total_kb = html_kb + css_kb + js_kb + img_kb
+        print(f"  INFO  HTML: {html_kb:.1f} KB | CSS: {css_kb:.1f} KB | JS: {js_kb:.1f} KB | Referenced images: {img_kb:.1f} KB | Total: {total_kb:.1f} KB")
+        check("Static homepage payload under 500 KB", total_kb < 500)
+
+    image_sizes = {
+        "hr-module.webp": Path("static/images/projects/hr-module.webp"),
+        "education-erp.webp": Path("static/images/projects/education-erp.webp"),
+        "manufacturing-erp.webp": Path("static/images/projects/manufacturing-erp.webp"),
+        "opensource-placeholder.webp": Path("static/images/projects/opensource-placeholder.webp"),
+    }
+    cover_sizes_kb = [path.stat().st_size / 1024 for path in image_sizes.values() if path.is_file()]
+    profile_path = Path("static/images/niduka-avatar.webp")
+    preview_path = Path("static/images/og-preview.png")
+    check("All project WebP covers are under 150 KB",
+          len(cover_sizes_kb) == len(image_sizes) and all(size < 150 for size in cover_sizes_kb))
+    check("Profile WebP is under 300 KB",
+          profile_path.is_file() and profile_path.stat().st_size < 300 * 1024)
+    check("Social preview is 1200x630 and under 300 KB",
+          preview_path.is_file()
+          and preview_path.stat().st_size < 300 * 1024
+          and struct.unpack(">II", preview_path.read_bytes()[16:24]) == (1200, 630))
 
 finally:
     portfolio_app.app.debug = orig_debug

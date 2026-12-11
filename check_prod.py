@@ -63,7 +63,7 @@ def main() -> int:
         expected_cv_status = 200 if cv_path.is_file() else 404
         routes = [
             ("/", 200, "home"),
-            ("/project/aitken-spence-hr", 200, "project page"),
+            ("/project/garment-hr-payroll/", 200, "project page"),
             ("/cv", expected_cv_status, "CV route"),
             ("/sitemap.xml", 200, "sitemap"),
             ("/robots.txt", 200, "robots"),
