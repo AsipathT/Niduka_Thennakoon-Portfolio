@@ -207,6 +207,30 @@
   );
   sections.forEach(s => sectionObserver.observe(s));
 
+  /* ── Interactive Hero ERP Workflow ───────────────────────────────────── */
+  const flowNodes     = $$('.erp-flow-svg .flow-node');
+  const erpStepBadge  = $('#erp-step-badge');
+  const erpStepDesc   = $('#erp-step-desc');
+
+  function activateFlowNode(node) {
+    flowNodes.forEach(n => n.classList.remove('active'));
+    node.classList.add('active');
+    if (erpStepBadge) erpStepBadge.textContent = node.dataset.step || '';
+    if (erpStepDesc)  erpStepDesc.textContent  = node.dataset.desc || '';
+  }
+
+  flowNodes.forEach(node => {
+    node.addEventListener('mouseenter', () => activateFlowNode(node));
+    node.addEventListener('focus',      () => activateFlowNode(node));
+    node.addEventListener('click',      () => activateFlowNode(node));
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activateFlowNode(node);
+      }
+    });
+  });
+
   /* ── Interactive Odoo Module Map ──────────────────────────────────────── */
   const moduleTiles    = $$('.module-tile');
   const modTitleEl     = $('#module-detail-title');

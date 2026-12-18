@@ -1,0 +1,43 @@
+{# "What I Do" three-pillar overview section #}
+{% from "partials/icons.html" import svg_icon %}
+{% set pillars = [
+  {
+    "icon": "layers",
+    "tag": "Odoo ERP",
+    "title": "ERP Implementation",
+    "desc": "End-to-end Odoo Community & Enterprise delivery across Sales/CRM, Inventory/Purchase, HR/Payroll, and Manufacturing — from FRS and business process analysis to UAT and user training."
+  },
+  {
+    "icon": "terminal",
+    "tag": "Python & ORM",
+    "title": "Python / Odoo Backend",
+    "desc": "Custom Odoo modules, ORM extensions, XML/QWeb views, version migrations, and PostgreSQL data migration & validation tailored to client workflows."
+  },
+  {
+    "icon": "code",
+    "tag": "Web & Mobile",
+    "title": "Full-Stack Development",
+    "desc": "Modern web and mobile applications built with React, TypeScript, Node.js, Spring Boot, Java, Kotlin, and REST APIs backed by MySQL and MongoDB."
+  }
+] %}
+<section id="what-i-do" class="what-i-do section" aria-label="What I do">
+  <div class="container">
+    <h2 class="section-title reveal">What I <span class="accent">Do</span></h2>
+    <p class="section-subtitle reveal">
+      Bridging functional ERP analysis with Python backend and full-stack software engineering.
+    </p>
+
+    <div class="pillars-grid">
+      {% for pillar in pillars %}
+      <article class="pillar-card glass-card gradient-border reveal">
+        <div class="pillar-head">
+          <span class="pillar-icon" aria-hidden="true">{{ svg_icon(pillar.icon, 22) }}</span>
+          <span class="pillar-tag">{{ pillar.tag }}</span>
+        </div>
+        <h3 class="pillar-title">{{ pillar.title }}</h3>
+        <p class="pillar-desc">{{ pillar.desc }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

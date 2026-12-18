@@ -1,14 +1,24 @@
-{# Hero section #}
+{# Hero section – ERP Command Center #}
+{% from "partials/icons.html" import svg_icon %}
 <section id="hero" class="hero section" aria-label="Introduction">
   <div class="container hero-layout">
     <div class="hero-content reveal">
-      <img
-        src="{{ url_for('static', filename=site.person.profile_photo) }}"
-        alt=""
-        width="88"
-        height="88"
-        class="hero-avatar"
-      />
+      <div class="hero-identity">
+        <div class="hero-avatar-ring">
+          <img
+            src="{{ url_for('static', filename=site.person.profile_photo) }}"
+            alt="{{ site.person.name }}"
+            width="88"
+            height="88"
+            class="hero-avatar"
+          />
+        </div>
+        <div class="hero-eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Core 48 (Pvt) Ltd &middot; Sri Lanka</span>
+        </div>
+      </div>
+
       <p class="hero-greeting">{{ site.hero.greeting }}</p>
       <h1 class="hero-name">{{ site.person.name }}</h1>
       <p class="hero-role">{{ site.person.tagline }}</p>
@@ -27,34 +37,35 @@
           class="btn btn-primary"
           aria-label="Download {{ site.person.name }} CV (PDF)"
         >
-          Download CV
+          {{ svg_icon('download', 16) }}
+          <span>Download CV</span>
         </a>
         <a href="#projects" class="btn btn-outline">View Projects</a>
         <a href="#contact" class="btn btn-ghost">Contact</a>
       </div>
     </div>
 
-    {# Signature Feature 1: Inline SVG ERP workflow pipeline #}
-    <div class="hero-workflow reveal" aria-label="Odoo ERP order-to-cash workflow diagram">
-      <div class="workflow-card glass-card">
+    {# Signature Feature 1: Interactive SVG ERP workflow pipeline #}
+    <div class="hero-workflow reveal" aria-label="Interactive Odoo ERP order-to-cash workflow">
+      <div class="workflow-card glass-card gradient-border">
         <div class="workflow-header">
           <span class="workflow-dot" aria-hidden="true"></span>
           <span class="workflow-caption">Odoo ERP Pipeline</span>
+          <span class="workflow-hint">Hover or focus a node</span>
         </div>
         <svg
           class="erp-flow-svg"
           viewBox="0 0 420 340"
-          role="img"
-          aria-label="ERP workflow: Lead to Quotation to Sales Order to Delivery to Invoice to Payment"
+          role="group"
+          aria-label="ERP workflow steps: Lead, Quotation, Sales Order, Delivery, Invoice, Payment"
         >
           <defs>
             <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#00b4ff" stop-opacity="0.35"/>
-              <stop offset="100%" stop-color="#00b4ff" stop-opacity="1"/>
+              <stop offset="0%" stop-color="#00b4ff" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="1"/>
             </linearGradient>
           </defs>
 
-          {# Connecting path #}
           <path
             class="flow-track"
             d="M 105 46 L 315 46 L 315 168 L 105 168 L 105 290 L 315 290"
@@ -74,48 +85,35 @@
             stroke-linejoin="round"
           />
 
-          {# Step 1: Lead #}
-          <g class="flow-node node-1" transform="translate(30, 20)">
+          {% set erp_steps = [
+            ("01", "Lead",        30,  20,  "Capture incoming inquiries and qualify opportunities in Odoo CRM."),
+            ("02", "Quotation",   240, 20,  "Prepare structured customer quotes with pricing and product lines."),
+            ("03", "Sales Order", 240, 142, "Confirm orders to trigger downstream inventory and invoicing."),
+            ("04", "Delivery",    30,  142, "Manage stock picking, packing, and dispatch in Odoo Inventory."),
+            ("05", "Invoice",     30,  264, "Generate customer invoices aligned with delivered quantities."),
+            ("06", "Payment",     240, 264, "Record payments and reconcile entries in Odoo Accounting.")
+          ] %}
+          {% for num, label, x, y, desc in erp_steps %}
+          <g
+            class="flow-node node-{{ loop.index }}{% if loop.first %} active{% endif %}"
+            transform="translate({{ x }}, {{ y }})"
+            tabindex="0"
+            role="button"
+            aria-label="{{ num }} {{ label }}: {{ desc }}"
+            data-step="{{ num }} {{ label }}"
+            data-desc="{{ desc }}"
+          >
             <rect width="150" height="52" rx="12" />
-            <text x="75" y="23" class="node-step">01</text>
-            <text x="75" y="40" class="node-label">Lead</text>
+            <text x="75" y="23" class="node-step">{{ num }}</text>
+            <text x="75" y="40" class="node-label">{{ label }}</text>
           </g>
-
-          {# Step 2: Quotation #}
-          <g class="flow-node node-2" transform="translate(240, 20)">
-            <rect width="150" height="52" rx="12" />
-            <text x="75" y="23" class="node-step">02</text>
-            <text x="75" y="40" class="node-label">Quotation</text>
-          </g>
-
-          {# Step 3: Sales Order #}
-          <g class="flow-node node-3" transform="translate(240, 142)">
-            <rect width="150" height="52" rx="12" />
-            <text x="75" y="23" class="node-step">03</text>
-            <text x="75" y="40" class="node-label">Sales Order</text>
-          </g>
-
-          {# Step 4: Delivery #}
-          <g class="flow-node node-4" transform="translate(30, 142)">
-            <rect width="150" height="52" rx="12" />
-            <text x="75" y="23" class="node-step">04</text>
-            <text x="75" y="40" class="node-label">Delivery</text>
-          </g>
-
-          {# Step 5: Invoice #}
-          <g class="flow-node node-5" transform="translate(30, 264)">
-            <rect width="150" height="52" rx="12" />
-            <text x="75" y="23" class="node-step">05</text>
-            <text x="75" y="40" class="node-label">Invoice</text>
-          </g>
-
-          {# Step 6: Payment #}
-          <g class="flow-node node-6" transform="translate(240, 264)">
-            <rect width="150" height="52" rx="12" />
-            <text x="75" y="23" class="node-step">06</text>
-            <text x="75" y="40" class="node-label">Payment</text>
-          </g>
+          {% endfor %}
         </svg>
+
+        <div class="erp-step-readout" aria-live="polite">
+          <span id="erp-step-badge" class="erp-step-badge">01 Lead</span>
+          <span id="erp-step-desc" class="erp-step-desc">Capture incoming inquiries and qualify opportunities in Odoo CRM.</span>
+        </div>
       </div>
     </div>
   </div>

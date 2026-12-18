@@ -23,12 +23,73 @@
    ========================================================================== */
 
 
+/* ── 0. Self-Hosted Fonts (font-display: swap) ─────────────────────────────── */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/fonts/inter-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/static/fonts/inter-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/static/fonts/inter-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/static/fonts/inter-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/fonts/jetbrains-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/static/fonts/jetbrains-mono-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/static/fonts/space-grotesk-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/static/fonts/space-grotesk-700.woff2') format('woff2');
+}
+
+
 /* ── 1. CSS Custom Properties ─────────────────────────────────────────────── */
 :root {
   /* Accent */
-  --accent:        #00b4ff;      /* electric blue */
+  --accent:        #00b4ff;      /* primary cyan */
   --accent-dark:   #0092cc;
   --accent-glow:   rgba(0,180,255,.18);
+  --accent-2:      #8b5cf6;      /* secondary violet */
+  --accent-gradient: linear-gradient(135deg, var(--accent), var(--accent-2));
 
   /* Dark theme (default) */
   --bg:            #0d0d0f;
@@ -92,6 +153,8 @@
   --accent:        #0077aa;
   --accent-dark:   #005b82;
   --accent-glow:   rgba(0,119,170,.16);
+  --accent-2:      #6d28d9;
+  --accent-gradient: linear-gradient(135deg, var(--accent), var(--accent-2));
   --bg:            #f7f8fa;
   --bg-surface:    #ffffff;
   --bg-card:       #ffffff;
@@ -1789,4 +1852,247 @@ h1, h2, h3, .stat-value {
 [data-theme="light"] .timeline-badge {
   background: rgba(0, 119, 170, .10);
   color: #005b82;
+}
+
+
+/* ── 22. Phase 1 ERP Command Center (Grid Texture, Gradient Borders, Hero, What I Do) ── */
+body {
+  position: relative;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,.028) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 35%, transparent 100%);
+}
+[data-theme="light"] body::before {
+  background-image:
+    linear-gradient(to right, rgba(17,17,24,.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17,17,24,.038) 1px, transparent 1px);
+}
+
+/* Gradient border utility on featured cards */
+.gradient-border {
+  position: relative;
+}
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(0,180,255,.45), rgba(139,92,246,.35), transparent 70%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Hero identity row (avatar with glowing gradient ring + status eyebrow) */
+.hero-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-md);
+  margin-bottom: var(--sp-md);
+}
+@media (max-width: 1023px) {
+  .hero-identity {
+    justify-content: center;
+  }
+}
+.hero-avatar-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 82px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  box-shadow: 0 0 24px var(--accent-glow);
+  flex-shrink: 0;
+}
+.hero-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--bg);
+  display: block;
+}
+@media (min-width: 1024px) {
+  .hero {
+    padding-block: calc(var(--nav-h) + var(--sp-2xl)) var(--sp-3xl);
+  }
+  .hero-name {
+    font-size: clamp(var(--fs-3xl), 5.2vw, 4.5rem);
+  }
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem .8rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: rgba(22, 22, 28, .75);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+[data-theme="light"] .hero-eyebrow {
+  background: rgba(255, 255, 255, .9);
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, .7);
+}
+
+/* Interactive Hero ERP Workflow enhancements */
+.workflow-hint {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--text-muted);
+}
+.flow-node {
+  cursor: pointer;
+  outline: none;
+}
+.flow-node.active rect,
+.flow-node:hover rect,
+.flow-node:focus-visible rect {
+  stroke: var(--accent);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 8px rgba(0,180,255,.45));
+}
+.erp-step-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-sm);
+  margin-top: var(--sp-sm);
+  padding: .65rem .85rem;
+  border-radius: var(--radius-md);
+  background: rgba(0, 180, 255, .07);
+  border: 1px solid rgba(0, 180, 255, .22);
+  min-height: 3.1rem;
+}
+[data-theme="light"] .erp-step-readout {
+  background: rgba(0, 119, 170, .06);
+  border-color: rgba(0, 119, 170, .22);
+}
+.erp-step-badge {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.erp-step-desc {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* "What I Do" three-pillar section */
+.what-i-do {
+  position: relative;
+}
+.pillars-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-lg);
+}
+@media (min-width: 640px) {
+  .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .pillars-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.pillar-card {
+  border-radius: var(--radius-lg);
+  padding: var(--sp-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-sm);
+  transition: transform var(--dur-base) var(--ease),
+              border-color var(--dur-base) var(--ease);
+}
+.pillar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  margin-bottom: var(--sp-xs);
+}
+.pillar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: rgba(0, 180, 255, .10);
+  border: 1px solid rgba(0, 180, 255, .25);
+  color: var(--accent);
+}
+[data-theme="light"] .pillar-icon {
+  background: rgba(0, 119, 170, .09);
+  border-color: rgba(0, 119, 170, .24);
+}
+.pillar-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  padding: .2rem .6rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+.pillar-title {
+  font-size: var(--fs-xl);
+  color: var(--text-primary);
+}
+.pillar-desc {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pillar-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillar-card:hover { transform: none; }
+}
+
+/* Semantic section & filter markers */
+.about,
+.skills,
+.module-map,
+.projects,
+.experience,
+.certifications,
+.contact,
+.project-detail,
+.error-page {
+  position: relative;
+}
+.category-filter,
+.tech-filter {
+  display: inline-flex;
 }
